@@ -6,6 +6,7 @@ os.environ["DATABASE_URL"] = "postgresql+psycopg://qr:qr@localhost:55432/qr_orde
 os.environ["APP_ENV"] = "dev"
 os.environ["OTP_PROVIDER"] = "dev"
 os.environ["OTP_ENABLED"] = "true"  # existing OTP-flow tests ke liye enabled; disabled-mode tests monkeypatch karte hain
+os.environ["ADMIN_TOTP_ENABLED"] = "true"  # existing TOTP-flow tests secure mode me chalte rahen; off-mode tests monkeypatch karte hain
 os.environ["OTP_HASH_PEPPER"] = "test-pepper"
 os.environ["SESSION_COOKIE_SECURE"] = "false"
 os.environ["ALLOW_OWNER_SIGNUP"] = "true"

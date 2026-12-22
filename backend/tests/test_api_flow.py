@@ -1916,3 +1916,63 @@ def test_totp_future_window_code_rejected(client: TestClient, monkeypatch):
         assert int(user.totp_last_used_step) == step + 1 and user.totp_enabled_at is not None
     finally:
         db.close()
+
+
+def test_admin_login_without_totp_when_disabled(client: TestClient, monkeypatch):
+    monkeypatch.setattr(settings, "admin_totp_enabled", False)
+    register_owner(client, "nototp@example.com", name="No Totp Owner", restaurant_name="No Totp Cafe")
+
+    # galat password par generic 401 waise hi
+    r = client.post("/api/auth/login", json={"email": "nototp@example.com", "password": "WrongPassword123"})
+    assert r.status_code == 401 and r.json()["detail"] == "Invalid email or password"
+
+    # sahi email+password -> seedha admin session, koi challenge/secret nahi
+    r = client.post("/api/auth/login", json={"email": "nototp@example.com", "password": OWNER_PASSWORD})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["status"] == "ok"
+    assert body["user"]["email"] == "nototp@example.com" and body["user"]["role"] == "owner" and body["user"]["disabled"] is False
+    assert body["restaurant"]["name"] == "No Totp Cafe" and body["restaurant"]["slug"] == "no-totp-cafe"
+    assert "challenge_token" not in body and "secret" not in body and "otpauth_uri" not in body
+
+    set_cookies = r.headers.get_list("set-cookie")
+    session_cookie = next(c for c in set_cookies if c.startswith("admin_session="))
+    csrf_cookie = next(c for c in set_cookies if c.startswith("admin_csrf="))
+    assert "HttpOnly" in session_cookie and "SameSite=lax" in session_cookie and "Path=/" in session_cookie
+    assert "HttpOnly" not in csrf_cookie and "SameSite=lax" in csrf_cookie
+    assert client.cookies.get("admin_session") and client.cookies.get("admin_csrf")
+
+    # session turant kaam karta hai; admin mutation bhi CSRF header ke saath chalta hai
+    r = client.get("/api/auth/me")
+    assert r.status_code == 200 and r.json()["user"]["email"] == "nototp@example.com"
+    r = client.post("/api/admin/categories", json={"name": "Direct"}, headers=admin_headers(client))
+    assert r.status_code == 201
+
+    # DB me koi LoginChallenge nahi bana, TOTP secret bhi nahi
+    db = SessionLocal()
+    try:
+        assert db.execute(select(func.count()).select_from(LoginChallenge)).scalar_one() == 0
+        user = db.execute(select(User).where(User.email == "nototp@example.com")).scalar_one()
+        assert user.totp_secret is None and user.totp_enabled_at is None
+        assert db.execute(select(func.count()).select_from(AdminSession)).scalar_one() == 1
+    finally:
+        db.close()
+
+    # TOTP endpoints disabled
+    r = client.post("/api/auth/login/totp", json={"challenge_token": "x" * 32, "code": "123456"})
+    assert r.status_code == 400 and r.json()["detail"] == "TOTP verification is currently disabled"
+    r = client.get("/api/auth/totp-qr", params={"challenge": "x" * 32})
+    assert r.status_code == 404 and r.json()["detail"] == "TOTP verification is currently disabled"
+    db = SessionLocal()
+    try:
+        # disabled guard rate limit / DB touch se pehle hai
+        assert db.execute(select(func.count()).select_from(RateLimitHit).where(RateLimitHit.bucket.like("totp:%"))).scalar_one() == 0
+    finally:
+        db.close()
+
+    # logout aur dobara login (ab bhi bina TOTP) chalta hai
+    assert client.post("/api/auth/logout", headers=admin_headers(client)).status_code == 200
+    assert client.get("/api/auth/me").status_code == 401
+    r = client.post("/api/auth/login", json={"email": "nototp@example.com", "password": OWNER_PASSWORD})
+    assert r.status_code == 200 and r.json()["status"] == "ok" and client.cookies.get("admin_session")
+    assert client.get("/api/auth/me").status_code == 200

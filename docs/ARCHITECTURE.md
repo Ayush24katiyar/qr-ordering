@@ -60,7 +60,7 @@ Maintainer guide for this repo. Hinglish + English, same style as the code comme
 
 ### `scripts/`
 
-- Kya karta hai: CLI operations. `create_owner.py` (production-safe restaurant + owner + default Menu category, password `getpass` se), `seed_demo.py` (dev/test demo data + pairing code; production me abort), `reset_2fa.py` (TOTP clear + sessions/challenges revoke).
+- Kya karta hai: CLI operations. `create_owner.py` (production-safe restaurant + owner + default Menu category, password `getpass` se), `seed_demo.py` (dev/test demo data + pairing code; production me abort), `reset_2fa.py` (TOTP clear + sessions/challenges revoke; `ADMIN_TOTP_ENABLED=true` hone par locked-out user ke liye).
 - Kab yahan code daalo: admin CLI task, one-off backfill, local/demo setup.
 - Kya nahi karna: `seed_demo` production me mat chalao; password ko argv/env/log me mat lo; script me naya business rule copy mat karo.
 
@@ -89,7 +89,7 @@ Maintainer guide for this repo. Hinglish + English, same style as the code comme
 | `services/qr.py` | Guest URL from `PUBLIC_APP_URL` + segno SVG QR |
 | `scripts/create_owner.py` | Production first-owner setup without public signup |
 | `scripts/seed_demo.py` | Local demo restaurant, users, menu, offers, tables T1–T6, fresh pairing code |
-| `scripts/reset_2fa.py` | TOTP reset + revoke sessions/challenges for one staff email |
+| `scripts/reset_2fa.py` | TOTP reset + revoke sessions/challenges for one staff email (used when `ADMIN_TOTP_ENABLED=true`) |
 
 ## Frontend map (`frontend/src/`)
 
@@ -162,12 +162,12 @@ v1 me Celery/Redis mat lao. One-off ya periodic kaam ke liye `app/scripts/` me m
 
 ## Security map
 
-- **Admin access:** email + password (Argon2id) -> short-lived login challenge -> TOTP (first login setup QR + manual secret) -> `admin_session` HttpOnly cookie + readable `admin_csrf`. Session row stores token hash and CSRF hash. Idle 30 minutes, absolute 12 hours. Password change/reset/disable consumes open challenges and revokes sessions.
+- **Admin access:** email + password (Argon2id). With `ADMIN_TOTP_ENABLED=false` (current default) `POST /api/auth/login` returns `{status:"ok", user, restaurant}` and issues the `admin_session` HttpOnly cookie + readable `admin_csrf` directly; no TOTP secret or `LoginChallenge` is created, and `/api/auth/login/totp` (400) and `/api/auth/totp-qr` (404) stay disabled. With `ADMIN_TOTP_ENABLED=true` a short-lived login challenge -> TOTP step (first login setup QR + manual secret; later logins `totp_required`) is required before the session is issued. Session row stores token hash and CSRF hash. Idle 30 minutes, absolute 12 hours. Password change/reset/disable consumes open challenges and revokes sessions. Trade-off: flag off = password-only admin access (plus rate limits, session expiry and CSRF); `true` is recommended before wider production use.
 - **Kitchen pairing:** owner generates 8-digit one-time code (10-minute expiry, HMAC-hashed with `OTP_HASH_PEPPER`); `/api/kitchen/pair` exchanges it for a device session (`kitchen_session`/`kitchen_csrf`). Owner can revoke devices; revoked devices get 401.
 - **Guest session:** OTP-off `session/start` needs name + valid Indian phone + active table; OTP-on uses `/otp/request` + `/otp/verify`. Session cookies (`guest_session`/`guest_csrf`) are sliding 2 hours; inactive table or revoked session fails.
 - **CSRF:** unsafe `/api/*` requests check Origin against `FRONTEND_ORIGINS` (when Origin is present) and double-submit `X-CSRF-Token` == area CSRF cookie; session dependencies also compare `sha256(header)` with the session row's `csrf_hash`. Exempt paths: register-owner, login, login/totp, otp request/verify, session start, kitchen pair. Each area only checks its own cookie pair.
 - **Rate limits and proxy trust:** DB fixed-window buckets on login (IP + email), TOTP, registration, OTP request/verify, guest session start (IP, table, phone+table), kitchen pairing (IP + global). Client IP is the socket IP unless `TRUST_PROXY_HEADERS=true`, then the rightmost `X-Forwarded-For` entry (appended by our trusted proxy).
-- **TOTP replay:** verification accepts a small window, stores the used time step in `totp_last_used_step`, and rejects any step `<=` the stored one (including future-window reuse).
+- **TOTP replay (when `ADMIN_TOTP_ENABLED=true`):** verification accepts a small window, rejects steps ahead of the current step, stores the used time step in `totp_last_used_step`, and rejects any step `<=` the stored one (including future-window reuse). `reset_2fa` clears the step too.
 - **QR rotate:** new random token replaces the old one and revokes the table's guest sessions + pending OTPs in one transaction; old printed QR dies immediately.
 - **Table close:** blocked with 409 while `placed`/`accepted`/`preparing`/`ready` orders exist; served unpaid orders become paid + closed (cash default); guest sessions and pending OTPs for the table are revoked/consumed.
 - **Tenant scoping:** staff/guest/kitchen dependencies resolve restaurant from session/device; object lookups include `restaurant_id` (or guest/table ownership) and return 404 on mismatch.

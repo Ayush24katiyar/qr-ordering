@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     fast2sms_api_key: str | None = None
     # false = guest name+phone par direct table session (koi SMS/DLT kharcha nahi); true = purana OTP flow.
     otp_enabled: bool = False
+    # false = admin login email+password only (current pilot); true = purana TOTP setup/verify step.
+    admin_totp_enabled: bool = False
     # True sirf tab jab app apne Nginx/load balancer ke peeche ho; direct exposed ho to false (XFF spoof ho sakta hai).
     trust_proxy_headers: bool = False
 

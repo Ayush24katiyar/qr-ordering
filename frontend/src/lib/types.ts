@@ -31,12 +31,16 @@ export interface MeResponse {
   restaurant: Restaurant;
 }
 
-export type LoginResponse = {
-  status: "totp_required" | "totp_setup_required";
-  challenge_token: string;
-  otpauth_uri?: string;
-  secret?: string;
-};
+// Password login ka result: TOTP off ho to backend seedha session+csrf cookies set karke "ok" deta hai;
+// TOTP on ho to challenge milta hai aur cookies sirf /login/totp verify ke baad lagti hain.
+export type LoginResponse =
+  | { status: "ok"; user: StaffUser; restaurant: Restaurant }
+  | {
+      status: "totp_required" | "totp_setup_required";
+      challenge_token: string;
+      otpauth_uri?: string;
+      secret?: string;
+    };
 
 // ---------- Menu ----------
 

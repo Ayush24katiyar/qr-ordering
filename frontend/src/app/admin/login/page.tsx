@@ -1,7 +1,9 @@
 "use client";
-// Hinglish: owner/manager login — pehle email+password, phir 6-digit TOTP (pehli baar authenticator setup QR).
+// Hinglish: owner/manager login — email+password ke baad, agar backend pe TOTP band hai to seedha /admin
+// (session+csrf cookies login response ke saath hi set ho jati hain). TOTP on ho to hi 6-digit code step aata hai
+// (pehli baar authenticator setup QR + manual secret).
 // Kya nahi karna: challenge_token ya password ko localStorage/sessionStorage me mat rakho; yeh sirf is
-// component ki state me rehta hai. TOTP verify success ke baad hi cookies backend set karta hai.
+// component ki state me rehta hai. TOTP wale path me cookies TOTP verify success ke baad hi backend set karta hai.
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -63,6 +65,9 @@ export default function AdminLoginPage() {
           secret: res.secret ?? null,
         });
         setCode("");
+      } else if (res.status === "ok" || "user" in res) {
+        // TOTP disabled on backend: cookies isi response ke saath set ho chuki hain, seedha dashboard pe jao.
+        router.replace("/admin");
       } else {
         // Contract se hat kar kuch aaya to /api/auth/me se confirm karo.
         try {

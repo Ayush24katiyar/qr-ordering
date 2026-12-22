@@ -1,5 +1,5 @@
-"""Kya karta hai: Owner signup, email+password login, TOTP setup/verify, logout, me aur change-password routes.
-Kya nahi karna: login par ye mat batao ki email exist karta hai ya nahi; TOTP secret/OTP log mat karo; TOTP verify ke bina session cookie mat do."""
+"""Kya karta hai: Owner signup, email+password login (ADMIN_TOTP_ENABLED=false par seedha session), TOTP setup/verify (flag true par), logout, me aur change-password routes.
+Kya nahi karna: login par ye mat batao ki email exist karta hai ya nahi; TOTP secret/OTP log mat karo; TOTP enabled ho to TOTP verify ke bina session cookie mat do."""
 import re
 import secrets
 
@@ -134,7 +134,12 @@ def register_owner(payload: RegisterOwnerRequest, request: Request, db: Session 
 
 
 @router.post("/login")
-def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)):
+def login(
+    payload: LoginRequest,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+):
     ip = get_client_ip(request)
     email = str(payload.email).strip().lower()
     enforce_rate_limit(db, f"login:ip:{ip}", settings.login_ip_limit, 900)
@@ -149,6 +154,34 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
         raise HTTPException(status_code=401, detail=GENERIC_LOGIN_ERROR)
     if needs_rehash(user.password_hash):
         user.password_hash = hash_password(payload.password)
+
+    restaurant = db.get(Restaurant, user.restaurant_id)
+
+    if not settings.admin_totp_enabled:
+        # TOTP flag off (pilot): email+password ke baad seedha admin session. Koi TOTP secret ya LoginChallenge nahi banta.
+        now = utcnow()
+        session_token = new_token(32)
+        csrf_token = new_token(24)
+        db.add(
+            AdminSession(
+                user_id=user.id,
+                token_hash=sha256_hex(session_token),
+                csrf_hash=sha256_hex(csrf_token),
+                expires_at=now_plus(hours=settings.admin_absolute_hours),
+                last_seen_at=now,
+                ip=ip[:64],
+                user_agent=(request.headers.get("user-agent") or "")[:300] or None,
+            )
+        )
+        db.commit()
+        set_session_cookies(
+            response, "admin", session_token, csrf_token, max_age=settings.admin_absolute_hours * 3600
+        )
+        return {
+            "status": "ok",
+            "user": StaffUserOut.model_validate(user),
+            "restaurant": RestaurantOut.model_validate(restaurant),
+        }
 
     # TOTP secret pehli baar login par banta hai; challenge 5 min me expire hota hai.
     if user.totp_enabled_at is None and not user.totp_secret:
@@ -177,6 +210,8 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
 
 @router.get("/totp-qr")
 def totp_qr(challenge: str = Query(min_length=10, max_length=256), db: Session = Depends(get_db)):
+    if not settings.admin_totp_enabled:
+        raise HTTPException(status_code=404, detail="TOTP verification is currently disabled")
     challenge_row = _find_challenge(db, challenge)
     if challenge_row is None:
         raise HTTPException(status_code=404, detail="Invalid or expired challenge")
@@ -197,6 +232,8 @@ def login_totp(
     response: Response,
     db: Session = Depends(get_db),
 ):
+    if not settings.admin_totp_enabled:
+        raise HTTPException(status_code=400, detail="TOTP verification is currently disabled")
     ip = get_client_ip(request)
     enforce_rate_limit(db, f"totp:ip:{ip}", settings.totp_ip_limit, 900)
 
