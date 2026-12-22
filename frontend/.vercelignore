@@ -1,0 +1,10 @@
+# Vercel upload exclusions: local env files and generated artifacts.
+# Source files (src/, package.json, package-lock.json, next.config.ts,
+# tsconfig.json, postcss.config.*, eslint.config.*, public/) stay included.
+.env*.local
+.env
+.next/
+node_modules/
+tsconfig.tsbuildinfo
+.vercel/
+npm-debug.log*
