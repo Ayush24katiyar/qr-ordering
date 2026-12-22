@@ -30,6 +30,9 @@ class Settings(BaseSettings):
     otp_enabled: bool = False
     # false = admin login email+password only (current pilot); true = purana TOTP setup/verify step.
     admin_totp_enabled: bool = False
+    # true = guest table number daal kar us table ke QR link par pahunch sakta hai (pilot/testing convenience);
+    # false = sirf QR ya direct link.
+    guest_table_entry_enabled: bool = True
     # True sirf tab jab app apne Nginx/load balancer ke peeche ho; direct exposed ho to false (XFF spoof ho sakta hai).
     trust_proxy_headers: bool = False
 
@@ -51,6 +54,7 @@ class Settings(BaseSettings):
     guest_start_ip_limit: int = 300  # / 3600s
     guest_start_table_limit: int = 120  # / 3600s
     guest_start_phone_limit: int = 10  # / 3600s
+    guest_resolve_ip_limit: int = 300  # / 3600s (public table-name lookup)
     kitchen_pair_ip_limit: int = 30  # / 900s
     kitchen_pair_global_limit: int = 100  # / 900s
 

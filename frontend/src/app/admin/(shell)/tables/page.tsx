@@ -193,6 +193,25 @@ function TableCard({
             <Button variant="secondary" size="sm" onClick={() => void copyLink()} aria-live="polite">
               {copied ? "Copied" : "Copy"}
             </Button>
+            {table.active ? (
+              <a
+                href={guestUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-9 shrink-0 items-center justify-center rounded-lg border border-stone-300 bg-white px-3 text-sm font-semibold text-stone-800 hover:bg-stone-50"
+              >
+                Open
+              </a>
+            ) : (
+              <button
+                type="button"
+                disabled
+                title="Activate this table to open its guest page."
+                className="inline-flex h-9 shrink-0 cursor-not-allowed items-center justify-center rounded-lg border border-stone-200 bg-stone-100 px-3 text-sm font-semibold text-stone-400"
+              >
+                Open
+              </button>
+            )}
           </div>
         </div>
 

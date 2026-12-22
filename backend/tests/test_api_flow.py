@@ -1675,6 +1675,88 @@ def test_create_owner_script_and_seed_guard(client: TestClient, monkeypatch):
         db.close()
 
 
+def test_guest_resolve_table(client: TestClient, monkeypatch):
+    me_a, _ = setup_restaurant(client, "owner-a@example.com", restaurant_name="Cafe A")
+    table_a = create_table(client, "T7", area="Ground")
+    table_inactive = create_table(client, "T9", area="Ground")
+    r = client.patch(
+        f"/api/admin/tables/{table_inactive['id']}", json={"active": False}, headers=admin_headers(client)
+    )
+    assert r.status_code == 200, r.text
+
+    with TestClient(app) as client_b:
+        me_b, _ = setup_restaurant(client_b, "owner-b@example.com", restaurant_name="Cafe B")
+        table_b = create_table(client_b, "T7", area="Patio")
+
+    with TestClient(app) as client_c:
+        me_c, _ = setup_restaurant(client_c, "owner-c@example.com", restaurant_name="Cafe C")
+        create_table(client_c, "D1", area="Ground")
+        create_table(client_c, "d1", area="Upper")
+
+    slug_a = me_a["restaurant"]["slug"]
+    slug_b = me_b["restaurant"]["slug"]
+    slug_c = me_c["restaurant"]["slug"]
+
+    with TestClient(app) as guest:
+        # exact match
+        r = guest.get("/api/guest/resolve-table", params={"table": "T7", "restaurant": slug_a})
+        assert r.status_code == 200, r.text
+        assert r.json() == {
+            "qr_token": table_a["qr_token"],
+            "guest_path": f"/t/{table_a['qr_token']}",
+            "table": {"id": table_a["id"], "name": "T7", "area": "Ground"},
+            "restaurant": {"name": "Cafe A", "slug": slug_a},
+        }
+
+        # case-insensitive + trimmed table/restaurant
+        r = guest.get(
+            "/api/guest/resolve-table", params={"table": "  t7  ", "restaurant": f"  {slug_b.upper()} "}
+        )
+        assert r.status_code == 200, r.text
+        body = r.json()
+        assert body["qr_token"] == table_b["qr_token"]
+        assert body["guest_path"] == f"/t/{table_b['qr_token']}"
+        assert body["table"] == {"id": table_b["id"], "name": "T7", "area": "Patio"}
+        assert body["restaurant"] == {"name": "Cafe B", "slug": slug_b}
+
+        # duplicate name across restaurants: 409 without slug, exact match with slug
+        r = guest.get("/api/guest/resolve-table", params={"table": "T7"})
+        assert r.status_code == 409
+        assert r.json() == {
+            "detail": "Multiple restaurants have a table with this name. Open that restaurant's own link."
+        }
+        r = guest.get("/api/guest/resolve-table", params={"table": "T7", "restaurant": slug_a})
+        assert r.status_code == 200 and r.json()["qr_token"] == table_a["qr_token"]
+        r = guest.get("/api/guest/resolve-table", params={"table": "T7", "restaurant": "no-such-cafe"})
+        assert r.status_code == 404 and r.json() == {"detail": "Table not found"}
+
+        # unknown / inactive / blank
+        r = guest.get("/api/guest/resolve-table", params={"table": "T99", "restaurant": slug_a})
+        assert r.status_code == 404 and r.json() == {"detail": "Table not found"}
+        r = guest.get("/api/guest/resolve-table", params={"table": "T9", "restaurant": slug_a})
+        assert r.status_code == 404 and r.json() == {"detail": "Table not found"}
+        assert guest.get("/api/guest/resolve-table", params={"table": "   "}).status_code == 422
+        assert guest.get("/api/guest/resolve-table", params={"table": "T7", "restaurant": "   "}).status_code == 422
+        assert guest.get("/api/guest/resolve-table", params={"table": "T" * 61}).status_code == 422
+        assert guest.get("/api/guest/resolve-table", params={"table": "T7", "restaurant": "r" * 81}).status_code == 422
+        assert guest.get("/api/guest/resolve-table").status_code == 422
+
+        # same-restaurant case-variant duplicate -> misleading "multiple restaurants" message nahi
+        r = guest.get("/api/guest/resolve-table", params={"table": "D1", "restaurant": slug_c})
+        assert r.status_code == 409
+        assert r.json() == {"detail": "Multiple tables have this name. Ask staff for help."}
+        r = guest.get("/api/guest/resolve-table", params={"table": "D1"})
+        assert r.status_code == 409
+        assert r.json() == {"detail": "Multiple tables have this name. Ask staff for help."}
+
+        # flag off -> 404 before any lookup
+        monkeypatch.setattr(settings, "guest_table_entry_enabled", False)
+        r = guest.get("/api/guest/resolve-table", params={"table": "T7", "restaurant": slug_a})
+        assert r.status_code == 404 and r.json() == {"detail": "Table number entry is disabled"}
+        r = guest.get("/api/guest/resolve-table", params={"table": "T99"})
+        assert r.status_code == 404 and r.json() == {"detail": "Table number entry is disabled"}
+
+
 def test_otp_disabled_mode_session_start(client: TestClient, monkeypatch):
     setup_restaurant(client)
     cat = create_category(client)

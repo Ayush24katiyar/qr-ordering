@@ -338,6 +338,14 @@ export interface RestaurantTable {
   open_orders_count?: number;
 }
 
+// Root guest entry (table number form) ka resolve response — guest_path hi /t/[token] route hai.
+export interface ResolveTableResponse {
+  qr_token: string;
+  guest_path: string;
+  table: { id: Id; name: string; area: string | null };
+  restaurant: { name: string; slug: string };
+}
+
 // ---------- Offers ----------
 
 export type DiscountType = "flat" | "percent";

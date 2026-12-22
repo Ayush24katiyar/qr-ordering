@@ -121,6 +121,18 @@ class GuestMenuOut(BaseModel):
     otp_required: bool  # frontend ko batata hai ki order se pehle OTP lena hai ya sirf name+phone
 
 
+class GuestResolveRestaurantOut(BaseModel):
+    name: str
+    slug: str
+
+
+class GuestResolveTableOut(BaseModel):
+    qr_token: str
+    guest_path: str  # "/t/<qr_token>"
+    table: GuestMenuTableOut
+    restaurant: GuestResolveRestaurantOut
+
+
 # ---------- responses: quote ----------
 
 class QuoteLineOptionOut(BaseModel):

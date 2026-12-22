@@ -4,8 +4,8 @@ import uuid
 from collections import defaultdict
 from datetime import timedelta
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from sqlalchemy import select, update
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.api.deps import GuestContext, get_db, get_guest_session
@@ -32,6 +32,7 @@ from app.schemas.guest import (
     GuestMenuOut,
     GuestOrderDetailOut,
     GuestOrderListOut,
+    GuestResolveTableOut,
     OtpRequestIn,
     OtpRequestOut,
     OtpVerifyIn,
@@ -128,6 +129,56 @@ def _line_inputs(items) -> list[LineInput]:
 
 
 # ---------- menu ----------
+
+@router.get("/resolve-table", response_model=GuestResolveTableOut)
+def resolve_table(
+    request: Request,
+    table: str = Query(min_length=1, max_length=60),
+    restaurant: str | None = Query(default=None, min_length=1, max_length=80),
+    db: Session = Depends(get_db),
+):
+    if not settings.guest_table_entry_enabled:
+        raise HTTPException(status_code=404, detail="Table number entry is disabled")
+    ip = get_client_ip(request)
+    enforce_rate_limit(db, f"resolve_table:ip:{ip}", settings.guest_resolve_ip_limit, 3600)
+    table_name = table.strip()
+    if not table_name:
+        raise HTTPException(status_code=422, detail="Table number is required")
+    slug = restaurant.strip() if restaurant is not None else None
+    if slug is not None and not slug:
+        raise HTTPException(status_code=422, detail="Restaurant is required")
+
+    query = (
+        select(DiningTable, Restaurant)
+        .join(Restaurant, DiningTable.restaurant_id == Restaurant.id)
+        .where(
+            DiningTable.active.is_(True),
+            func.lower(DiningTable.name) == table_name.lower(),
+        )
+    )
+    if slug is not None:
+        query = query.where(func.lower(Restaurant.slug) == slug.lower())
+    matches = list(db.execute(query).all())
+    if not matches:
+        raise HTTPException(status_code=404, detail="Table not found")
+    if len(matches) > 1:
+        if len({r.id for _t, r in matches}) > 1:
+            raise HTTPException(
+                status_code=409,
+                detail="Multiple restaurants have a table with this name. Open that restaurant's own link.",
+            )
+        raise HTTPException(
+            status_code=409,
+            detail="Multiple tables have this name. Ask staff for help.",
+        )
+    table_row, restaurant_row = matches[0]
+    return {
+        "qr_token": table_row.qr_token,
+        "guest_path": f"/t/{table_row.qr_token}",
+        "table": {"id": table_row.id, "name": table_row.name, "area": table_row.area},
+        "restaurant": {"name": restaurant_row.name, "slug": restaurant_row.slug},
+    }
+
 
 @router.get("/menu/{qr_token}", response_model=GuestMenuOut)
 def guest_menu(qr_token: str, db: Session = Depends(get_db)):
