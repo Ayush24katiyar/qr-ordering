@@ -16,7 +16,7 @@ Maintainer guide for this repo. Hinglish + English, same style as the code comme
 ## Kya nahi karna (hard rules)
 
 - No microservices, no second admin API, no Kubernetes.
-- No landing page; `/` always redirects to `/admin/login`.
+- No landing/marketing page; `/` is the guest table-number entry (`TableEntryClient`, `GUEST_TABLE_ENTRY_ENABLED`), not an admin redirect. Admin login lives at `/admin/login`.
 - Client ke bheje price, total, discount, role ya `restaurant_id` par kabhi bharosa mat karo.
 - Secrets, tokens, OTP codes, passwords ya poore phone numbers code/logs/audit details me mat likho.
 - Tokens, challenge tokens ya passwords `localStorage`/`sessionStorage` me mat rakho. Guest cart hi localStorage me jaata hai.
@@ -53,7 +53,7 @@ Maintainer guide for this repo. Hinglish + English, same style as the code comme
 
 ### `api/`
 
-- Kya karta hai: thin FastAPI routers. `auth.py` (`/api/auth`), `guest.py` (`/api/guest` + public `/api/public`), `kitchen.py` (`/api/kitchen`), `deps.py` (DB, staff/guest/kitchen auth, `require_roles`, per-session CSRF), `admin/` (`/api/admin/*`).
+- Kya karta hai: thin FastAPI routers. `auth.py` (`/api/auth`), `guest.py` (`/api/guest` + public `/api/public`, including `resolve-table` table-number lookup), `kitchen.py` (`/api/kitchen`), `deps.py` (DB, staff/guest/kitchen auth, `require_roles`, per-session CSRF), `admin/` (`/api/admin/*`).
 - `api/admin/*`: `menu.py`, `tables.py`, `offers.py`, `orders.py`, `reports.py`, `settings.py`, `staff.py`, `kitchen_devices.py`; `__init__.py` sabko `/api/admin` parent router me jodta hai.
 - Kab yahan code daalo: naya endpoint. Har admin route par `require_roles(...)` aur `ctx.restaurant.id` scope lagao; mutation par `write_audit` aur commit.
 - Kya nahi karna: role check skip mat karo; doosre tenant ka object milne par 403 nahi, 404 do; route me SQL-heavy logic ya pricing mat likho.
@@ -95,13 +95,13 @@ Maintainer guide for this repo. Hinglish + English, same style as the code comme
 
 ### `app/`
 
-- Kya karta hai: Next.js 16 App Router routes. `/` redirects to `/admin/login`; `/t/[token]` is a thin client wrapper around `GuestMenuClient`; `/kitchen` wraps `KitchenClient`; `/privacy` is the guest notice; `/admin/login` and `/admin/register` sit outside the shell; `/admin/(shell)/*` uses `AdminShell` and contains `page` (overview), `orders`, `menu`, `tables`, `offers`, `reports`, `staff`, `kitchen`, `settings`.
+- Kya karta hai: Next.js 16 App Router routes. `/` is the public guest table-number entry wrapping `TableEntryClient` (resolves table number via `/api/guest/resolve-table` to `/t/<token>`); `/t/[token]` is a thin client wrapper around `GuestMenuClient`; `/kitchen` wraps `KitchenClient`; `/privacy` is the guest notice; `/admin/login` and `/admin/register` sit outside the shell; `/admin/(shell)/*` uses `AdminShell` and contains `page` (overview), `orders`, `menu`, `tables`, `offers`, `reports`, `staff`, `kitchen`, `settings`.
 - Kab yahan code daalo: naya route/page. Page ko thin rakho; data fetching aur interactions client components me.
 - Kya nahi karna: landing page mat banao; login/register ko `(shell)` ke andar mat daalo (redirect loop); server-side guest menu fetch mat add karo (QR scan par static shell fast khule).
 
 ### `components/guest/`
 
-- Kya karta hai: `GuestMenuClient` (menu load, cart, server quote, checkout modes, order polling, tracking switch), `CartSheet`, `ItemSheet`, `OrderTrack`, `StatusTracker`, `QtyStepper`, `Sheet`, `ItemImage`.
+- Kya karta hai: `TableEntryClient` (guest table-number entry at `/`; calls `/api/guest/resolve-table` and navigates to `guest_path`), `GuestMenuClient` (menu load, cart, server quote, checkout modes, order polling, tracking switch), `CartSheet`, `ItemSheet`, `OrderTrack`, `StatusTracker`, `QtyStepper`, `Sheet`, `ItemImage`.
 - Kab yahan code daalo: guest menu/cart/checkout/tracking UI change.
 - Kya nahi karna: bill khud calculate mat karo; `guestVerified` bina verified session/200 ke true mat karo; `otp_required` missing ho to OTP-off mat maano; localStorage me sirf cart (`qr_cart_<token>`) rakho, tokens kabhi nahi; polling cleanup (interval + listeners) bhoolna mat.
 
@@ -165,8 +165,9 @@ v1 me Celery/Redis mat lao. One-off ya periodic kaam ke liye `app/scripts/` me m
 - **Admin access:** email + password (Argon2id). With `ADMIN_TOTP_ENABLED=false` (current default) `POST /api/auth/login` returns `{status:"ok", user, restaurant}` and issues the `admin_session` HttpOnly cookie + readable `admin_csrf` directly; no TOTP secret or `LoginChallenge` is created, and `/api/auth/login/totp` (400) and `/api/auth/totp-qr` (404) stay disabled. With `ADMIN_TOTP_ENABLED=true` a short-lived login challenge -> TOTP step (first login setup QR + manual secret; later logins `totp_required`) is required before the session is issued. Session row stores token hash and CSRF hash. Idle 30 minutes, absolute 12 hours. Password change/reset/disable consumes open challenges and revokes sessions. Trade-off: flag off = password-only admin access (plus rate limits, session expiry and CSRF); `true` is recommended before wider production use.
 - **Kitchen pairing:** owner generates 8-digit one-time code (10-minute expiry, HMAC-hashed with `OTP_HASH_PEPPER`); `/api/kitchen/pair` exchanges it for a device session (`kitchen_session`/`kitchen_csrf`). Owner can revoke devices; revoked devices get 401.
 - **Guest session:** OTP-off `session/start` needs name + valid Indian phone + active table; OTP-on uses `/otp/request` + `/otp/verify`. Session cookies (`guest_session`/`guest_csrf`) are sliding 2 hours; inactive table or revoked session fails.
+- **Guest table-number entry:** `GET /api/guest/resolve-table?table=<name>&restaurant=<slug optional>` is public (GET, no session), gated by `GUEST_TABLE_ENTRY_ENABLED` (default `true`); `false` returns 404. It trims/case-folds the table name, matches active tables only, returns `{qr_token, guest_path, table:{id,name,area}, restaurant:{name,slug}}`, 404 for unknown/inactive, and 409 for duplicate names (across restaurants or within one restaurant). Per-IP limit `guest_resolve_ip_limit` (300/hour). Trade-off: when enabled, knowing/guessing an active table name reveals its QR token and allows ordering at that table; set the flag `false` for QR/direct-link only.
 - **CSRF:** unsafe `/api/*` requests check Origin against `FRONTEND_ORIGINS` (when Origin is present) and double-submit `X-CSRF-Token` == area CSRF cookie; session dependencies also compare `sha256(header)` with the session row's `csrf_hash`. Exempt paths: register-owner, login, login/totp, otp request/verify, session start, kitchen pair. Each area only checks its own cookie pair.
-- **Rate limits and proxy trust:** DB fixed-window buckets on login (IP + email), TOTP, registration, OTP request/verify, guest session start (IP, table, phone+table), kitchen pairing (IP + global). Client IP is the socket IP unless `TRUST_PROXY_HEADERS=true`, then the rightmost `X-Forwarded-For` entry (appended by our trusted proxy).
+- **Rate limits and proxy trust:** DB fixed-window buckets on login (IP + email), TOTP, registration, OTP request/verify, guest session start (IP, table, phone+table), guest table lookup (IP, 300/hour), kitchen pairing (IP + global). Client IP is the socket IP unless `TRUST_PROXY_HEADERS=true`, then the rightmost `X-Forwarded-For` entry (appended by our trusted proxy).
 - **TOTP replay (when `ADMIN_TOTP_ENABLED=true`):** verification accepts a small window, rejects steps ahead of the current step, stores the used time step in `totp_last_used_step`, and rejects any step `<=` the stored one (including future-window reuse). `reset_2fa` clears the step too.
 - **QR rotate:** new random token replaces the old one and revokes the table's guest sessions + pending OTPs in one transaction; old printed QR dies immediately.
 - **Table close:** blocked with 409 while `placed`/`accepted`/`preparing`/`ready` orders exist; served unpaid orders become paid + closed (cash default); guest sessions and pending OTPs for the table are revoked/consumed.

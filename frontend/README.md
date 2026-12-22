@@ -1,7 +1,7 @@
 # QR Table Ordering — Frontend
 
 Next.js (App Router, `src/` dir, TypeScript strict, Tailwind CSS v4) frontend for the QR table-ordering SaaS.
-Core app screens only — no landing page. `/` redirects to `/admin/login`.
+Core app screens only — no marketing landing page. `/` is the public guest table-number entry ("Order at your table"). Admin login is `/admin/login`.
 
 ## Run
 
@@ -22,7 +22,7 @@ readable CSRF cookie stay same-origin (no CORS needed).
 
 ## Routes
 
-- `/` → redirects to `/admin/login`
+- `/` — guest table-number entry ("Order at your table"); resolves the table number to `/t/[token]` (optional `?restaurant=<slug>`, flag `GUEST_TABLE_ENTRY_ENABLED`)
 - Admin: `/admin/login`, `/admin/register`, `/admin` (overview), `/admin/orders`, `/admin/menu`, `/admin/tables`,
   `/admin/offers`, `/admin/reports`, `/admin/staff` (owner), `/admin/kitchen` (owner), `/admin/settings`
 - Guest ordering: `/t/[token]` (`token` is the table's `qr_token`)
@@ -39,7 +39,7 @@ readable CSRF cookie stay same-origin (no CORS needed).
   - `format.ts` — date/time/status label helpers; `sound.ts` — Web Audio beep for new kitchen orders; `print.ts` — table QR print popup.
 - `src/components/ui.tsx` — small shared primitives (Button, Modal, Switch, Notice, badges, totals breakdown).
 - `src/components/admin/` — `AdminShell`, `AuthShell`, `OrderDetail`, `MenuItemForm`, `OfferForm`.
-- `src/components/guest/` — `GuestMenuClient`, `ItemSheet`, `CartSheet`, `OrderTrack`, `StatusTracker`, `Sheet`, `QtyStepper`, `ItemImage`.
+- `src/components/guest/` — `TableEntryClient`, `GuestMenuClient`, `ItemSheet`, `CartSheet`, `OrderTrack`, `StatusTracker`, `Sheet`, `QtyStepper`, `ItemImage`.
 - `src/components/kitchen/` — `KitchenClient`, `KitchenBoard`, `KitchenTicket`, `SoldOutPanel`.
 - `src/app/` — routes; admin shell pages live in the `(shell)` route group.
 

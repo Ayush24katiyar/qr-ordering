@@ -1,12 +1,13 @@
 # QR Table Ordering
 
-QR table-ordering SaaS for independent Indian restaurants and hotels. A guest scans the table QR, opens the public menu at `/t/[token]`, builds a cart, enters name and phone, and places an order. The kitchen sees it at `/kitchen`. The owner or manager runs menu, tables, offers, staff and reports at `/admin/*`. In v1 the guest pays at the counter.
+QR table-ordering SaaS for independent Indian restaurants and hotels. A guest scans the table QR, opens the public menu at `/t/[token]` (or enters the table number at `/`), builds a cart, enters name and phone, and places an order. The kitchen sees it at `/kitchen`. The owner or manager runs menu, tables, offers, staff and reports at `/admin/*`. In v1 the guest pays at the counter.
 
 ## Scope
 
 ### In v1
 
 - Guest menu per table, cart, server-priced quote, name + phone checkout, order tracking, cancel while still `placed`.
+- Guest table-number entry at `/`: the guest enters a table number (e.g. `T1`) to open that table's menu; `/api/guest/resolve-table` resolves active tables only (optional `?restaurant=<slug>` for multi-restaurant setups).
 - Kitchen screen: pair a device, see active orders, accept/prepare/ready, mark items ready, toggle item availability.
 - Admin: overview, orders (status, manual discount, close as paid), menu, tables + QR, offers, reports, staff, kitchen devices, settings.
 - GST-inclusive or GST-exclusive pricing, offers, manual discount, round-off, daily sales rollups.
@@ -15,7 +16,7 @@ QR table-ordering SaaS for independent Indian restaurants and hotels. A guest sc
 
 ### Deliberately out of v1
 
-- No landing page: `/` redirects to `/admin/login`.
+- No landing/marketing page: `/` is the public guest table-number entry ("Order at your table") that resolves an active table number to `/t/<qr_token>`; admin login is `/admin/login`. Set `GUEST_TABLE_ENTRY_ENABLED=false` for QR/direct-link only.
 - No online payments: guest pays at the counter; staff close the order as paid.
 - No AI, Pandas, inventory, loyalty or multi-branch.
 - No public owner signup in production (`ALLOW_OWNER_SIGNUP=false`); first owner is created by CLI.
@@ -28,6 +29,7 @@ QR table-ordering SaaS for independent Indian restaurants and hotels. A guest sc
 ├── backend/                  FastAPI + SQLAlchemy + Alembic API
 ├── frontend/                 Next.js 16 App Router UI (guest, kitchen, admin)
 ├── compose.yml               Local Postgres 16 (container qr-ordering-db, port 55432)
+├── docs/API.md               Endpoint reference: all routes, auth, cookies/CSRF, flags
 ├── docs/ARCHITECTURE.md      Maintainer guide: folder map, rules, security, money math
 ├── qr-ordering-owner-brief.md  Business/cost research note (separate, not developer docs)
 └── .gitignore
@@ -42,12 +44,12 @@ QR table-ordering SaaS for independent Indian restaurants and hotels. A guest sc
 | Database | Neon Postgres via Vercel Marketplace (`qr-ordering-db`, free plan, Singapore) | connected to the Vercel project; backend holds pooled `DATABASE_URL` and direct `DIRECT_DATABASE_URL` |
 
 - Vercel production env sets `BACKEND_URL` to the Render URL, so the Next `/api/*` rewrite proxies to FastAPI.
-- Backend env: `APP_ENV=production`, `SESSION_COOKIE_SECURE=true`, `OTP_ENABLED=false`, `ADMIN_TOTP_ENABLED=false` (pilot; set `true` to require TOTP for admin login), `ALLOW_OWNER_SIGNUP=false`, `TRUST_PROXY_HEADERS=true`, and `FRONTEND_ORIGINS` / `PUBLIC_APP_URL` set to the Vercel URL.
-- Source lives in the private repo `Ayush24katiyar/qr-ordering-ayush` (`main`). Render's GitHub App could not read that repo, so Render builds from the backend-only public mirror `Ayush24katiyar/qr-ordering-api-deploy` (`main`, `backend/` tree only, no `.env`). If Render is later granted access to the private repo, point the Render service at it and delete the mirror.
+- Backend env: `APP_ENV=production`, `SESSION_COOKIE_SECURE=true`, `OTP_ENABLED=false`, `ADMIN_TOTP_ENABLED=false` (pilot; set `true` to require TOTP for admin login), `ALLOW_OWNER_SIGNUP=false`, `GUEST_TABLE_ENTRY_ENABLED=true` (default; set `false` for QR/direct-link only), `TRUST_PROXY_HEADERS=true`, and `FRONTEND_ORIGINS` / `PUBLIC_APP_URL` set to the Vercel URL.
+- Source lives in the single public repo `https://github.com/Ayush24katiyar/qr-ordering` (`main`). Render builds directly from it: branch `main`, root directory `backend` (build `pip install uv && uv sync --frozen --no-dev`; start `uv run --no-sync uvicorn app.main:app --host 0.0.0.0 --port $PORT`; health check `/api/health`).
 - Live owner: `ayush24katiyar@gmail.com` (restaurant `Demo Cafe`, tables T1–T6). Credentials were shared separately. With `ADMIN_TOTP_ENABLED=false` (current default) login is email + password only; set the env var to `true` to restore the TOTP setup/verification step.
-- Sample guest link: https://qr-ordering-ayush.vercel.app/t/GKbWgb-zCmr2Ml9L9RnvzQlI
-- Verified live: `/` → 307 `/admin/login`, `/api/health` 200 through the proxy, guest menu with `otp_required=false`, cart quote, `session/start` with Secure cookies, order placed → tracked → cancelled (one cancelled smoke-test order remains in live data), admin login (email + password; the TOTP setup/verification path was also exercised with `ADMIN_TOTP_ENABLED=true`) and table QR SVGs 200.
-- Free tier: the Render web service spins down after inactivity, so the first request after idle can take ~30–60 seconds. OTP stays off in production until a paid SMS provider and DLT registration are in place.
+- Live links: guest table-number entry https://qr-ordering-ayush.vercel.app/ (enter `T1` → `/t/GKbWgb-zCmr2Ml9L9RnvzQlI`), direct table T1 https://qr-ordering-ayush.vercel.app/t/GKbWgb-zCmr2Ml9L9RnvzQlI, admin login https://qr-ordering-ayush.vercel.app/admin/login, kitchen https://qr-ordering-ayush.vercel.app/kitchen.
+- Verified live (latest deploy): `/` 200 (guest table-number entry, no admin redirect), `/admin/login` 200, `/kitchen` 200; `GET /api/guest/resolve-table?table=T1` 200 → `/t/GKbWgb-zCmr2Ml9L9RnvzQlI`, unknown table 404; browser flow `/` → `T1` → Demo Cafe T1 menu; `/api/health` 200 through the proxy; guest menu with `otp_required=false`, cart quote, `session/start` with Secure cookies, order placed → tracked → cancelled (one cancelled smoke-test order remains in live data); admin password login 200 `status:"ok"` + `/api/auth/me` 200 + logout 200; table QR SVGs 200. The TOTP setup/verification path was also exercised earlier with `ADMIN_TOTP_ENABLED=true`.
+- Free tier: the Render web service spins down after inactivity, so the first request after idle can take ~30–60 seconds. OTP stays off in production until a paid SMS provider and DLT registration are in place. The public table lookup is rate-limited to 300 requests/hour per IP.
 
 ### Redeploy
 
@@ -60,13 +62,16 @@ vercel --prod --yes
 
 Git auto-deploy is not connected; `vercel git connect` can be added later.
 
-Backend (commit to private `main`, then update the mirror; Render auto-deploys on push to the mirror's `main`):
+Backend (commit and push to the public repo's `main`; Render builds from `backend/` and auto-deploys on push to `main`, or trigger a deploy manually):
 
 ```powershell
-git subtree push --prefix=backend https://github.com/Ayush24katiyar/qr-ordering-api-deploy.git main
+git push origin main
+render deploys create srv-dcl43o61egvs73cg8mdg --confirm --wait
 ```
 
-Schema migrations on Neon (run from `backend/` against the direct URL): set `APP_ENV=production`, `DATABASE_URL` (pooled `postgresql+psycopg://` URL), `DIRECT_DATABASE_URL` (direct URL), `OTP_HASH_PEPPER`, `SESSION_COOKIE_SECURE=true`, `ALLOW_OWNER_SIGNUP=false`, `OTP_ENABLED=false`, `ADMIN_TOTP_ENABLED=false` and `OTP_PROVIDER=fast2sms` in the environment first, then:
+The Render CLI must be linked/authenticated first (`render whoami`).
+
+Schema migrations on Neon (run from `backend/` against the direct URL): set `APP_ENV=production`, `DATABASE_URL` (pooled `postgresql+psycopg://` URL), `DIRECT_DATABASE_URL` (direct URL), `OTP_HASH_PEPPER`, `SESSION_COOKIE_SECURE=true`, `ALLOW_OWNER_SIGNUP=false`, `OTP_ENABLED=false`, `ADMIN_TOTP_ENABLED=false`, `GUEST_TABLE_ENTRY_ENABLED=true` and `OTP_PROVIDER=fast2sms` in the environment first, then:
 
 ```powershell
 uv run alembic upgrade head
@@ -130,14 +135,26 @@ The browser only calls relative `/api/*`; Next rewrites proxy to `BACKEND_URL` (
 
 | URL | What it is |
 | --- | --- |
-| `/` | Redirects to `/admin/login` |
+| `/` | Public guest table-number entry ("Order at your table"); resolves to `/t/<qr_token>`; optional `?restaurant=<slug>` |
+| `/t/<qr_token>` | Guest menu and ordering for one table (QR code target) |
 | `/admin/login` | Owner/manager email + password (TOTP step only when `ADMIN_TOTP_ENABLED=true`) |
 | `/admin` | Admin shell (overview, orders, menu, tables, offers, reports, staff, kitchen devices, settings) |
+| `/admin/register` | Owner signup form; disabled in production (`ALLOW_OWNER_SIGNUP=false`) |
 | `/kitchen` | Kitchen screen; pairs with an 8-digit code |
-| `/t/<qr_token>` | Guest menu and ordering for one table |
 | `/privacy` | Guest privacy notice |
 
-The guest link is `http://localhost:3000/t/<qr_token>`, listed in Admin → Tables & QR. The QR image encodes `PUBLIC_APP_URL` (default `http://localhost:3000`); set it to the LAN or public URL before printing so phones can open it.
+`docs/API.md` lists every `/api/*` endpoint, auth/cookie rule and flag.
+
+Live URL map:
+
+| Page | Live URL |
+| --- | --- |
+| Guest table-number entry | https://qr-ordering-ayush.vercel.app/ |
+| Direct table T1 | https://qr-ordering-ayush.vercel.app/t/GKbWgb-zCmr2Ml9L9RnvzQlI |
+| Admin login (and `/admin` shell) | https://qr-ordering-ayush.vercel.app/admin/login |
+| Kitchen | https://qr-ordering-ayush.vercel.app/kitchen |
+
+The table QR link is `http://localhost:3000/t/<qr_token>`, listed in Admin → Tables & QR, which also shows an **Open** link per active table. The QR image encodes `PUBLIC_APP_URL` (default `http://localhost:3000`); set it to the LAN or public URL before printing so phones can open it.
 
 ### Demo seed
 
@@ -207,9 +224,9 @@ npm run build
 
 Verified on this working copy:
 
-- Backend: `42 passed`; `alembic check`: `No new upgrade operations detected.`
-- Frontend: build succeeded with 17 routes in the route table (16 static, `/t/[token]` dynamic; `/icon.svg` included); lint reported 0 errors and 2 expected `<img>` warnings for backend-served SVG QR codes (TOTP setup QR when `ADMIN_TOTP_ENABLED=true`, and tables QR).
-- Verification history from the build: browser E2E 46 checks, no-OTP 8/8, OTP-on 6/6. These were not re-run for this documentation pass.
+- Backend: `43 passed`; `alembic check`: `No new upgrade operations detected.`
+- Frontend: build succeeded with 17 routes in the route table (16 static, `/t/[token]` dynamic; `/` static prerendered as the guest table entry; `/icon.svg` included); lint reported 0 errors and 2 expected `<img>` warnings for backend-served SVG QR codes (TOTP setup QR when `ADMIN_TOTP_ENABLED=true`, and tables QR).
+- Verification history from earlier builds: browser E2E 46 checks, no-OTP 8/8, OTP-on 6/6. This docs-only pass did not change code or re-run those browser checks.
 
 ## Admin roles and security
 
@@ -231,14 +248,15 @@ uv run python -m app.scripts.create_owner --restaurant "Restaurant Name" --name 
 ## Production notes
 
 - Neon: `DATABASE_URL` uses the pooled `-pooler` host with `sslmode=require`; `DIRECT_DATABASE_URL` uses the direct host for `alembic upgrade head` (falls back to `DATABASE_URL` if unset).
-- Backend env: `APP_ENV=production`, `SESSION_COOKIE_SECURE=true`, `FRONTEND_ORIGINS`, `PUBLIC_APP_URL`, strong `OTP_HASH_PEPPER`, `OTP_ENABLED=false` for the pilot, `ADMIN_TOTP_ENABLED=false` for the pilot (set `true` before wider production use), `ALLOW_OWNER_SIGNUP=false`. Startup fails outside `dev`/`test` if dev defaults are left in place.
+- Backend env: `APP_ENV=production`, `SESSION_COOKIE_SECURE=true`, `FRONTEND_ORIGINS`, `PUBLIC_APP_URL`, strong `OTP_HASH_PEPPER`, `OTP_ENABLED=false` for the pilot, `ADMIN_TOTP_ENABLED=false` for the pilot (set `true` before wider production use), `ALLOW_OWNER_SIGNUP=false`, `GUEST_TABLE_ENTRY_ENABLED=true` (default; set `false` for QR/direct-link only). Startup fails outside `dev`/`test` if dev defaults are left in place.
 - `TRUST_PROXY_HEADERS=true` only behind a trusted Nginx that routes `/api/` directly to FastAPI and appends the real client IP as the rightmost `X-Forwarded-For` entry (for example `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`). Never expose FastAPI directly with trust enabled. Without such a proxy, per-IP rate-limit buckets collapse; per-email, per-phone+table and table buckets still apply.
 - Frontend: set `BACKEND_URL=http://127.0.0.1:8000`, run `npm run build`, then `npm run start`. Standalone output is optional later.
 - Hosting and cost numbers are in `qr-ordering-owner-brief.md` Part B (internal). Do not duplicate that table here. No Cloudflare at launch.
 
 ## Limits and known caveats
 
-- With OTP off, anyone who has a table QR can place orders under any name and phone number. Rate limits, staff cancel, table close and QR rotate still limit abuse; enable OTP if that trade-off is not acceptable for a site.
+- With OTP off, anyone who has a table QR (or knows/guesses an active table name when guest table entry is on) can place orders under any name and phone number. Rate limits, staff cancel, table close and QR rotate still limit abuse; enable OTP if that trade-off is not acceptable for a site.
+- Guest table-number entry (`GUEST_TABLE_ENTRY_ENABLED=true` by default at `/`): anyone who knows or guesses an active table name can resolve its QR token via `/` or `GET /api/guest/resolve-table` and order at that table. Lookups are rate-limited (300/hour per IP), match active tables only (case-insensitive, trimmed name), return 404 for unknown/inactive tables and 409 for duplicate table names (across restaurants or within one restaurant), and accept an optional `?restaurant=<slug>`. Set `GUEST_TABLE_ENTRY_ENABLED=false` for QR/direct-link only.
 - With `ADMIN_TOTP_ENABLED=false` (default), admin accounts are protected by password only (plus rate limits, idle/absolute session expiry and CSRF). Set `ADMIN_TOTP_ENABLED=true` to require the authenticator code again; recommended before wider production use.
 - The Fast2SMS live path is not verified with a real key and DLT account.
 - Kitchen audio beep, QR print popup and clipboard copy depend on browser permissions and are not fully verified across browsers and devices.
@@ -247,4 +265,4 @@ uv run python -m app.scripts.create_owner --restaurant "Restaurant Name" --name 
 
 ## Architecture
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the folder-by-folder map, feature recipes, security map, money rules, migration workflow and Hinglish working rules.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the folder-by-folder map, feature recipes, security map, money rules, migration workflow and Hinglish working rules. See [docs/API.md](docs/API.md) for the complete endpoint, auth and cookie/CSRF reference.
