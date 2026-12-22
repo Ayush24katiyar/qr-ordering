@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     direct_database_url: str | None = None
     frontend_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
     public_app_url: str = "http://localhost:3000"
-    allow_owner_signup: bool = False  # public self-signup default band; local .env me true
+    allow_owner_signup: bool = False  # public owner signup default band; ALLOW_OWNER_SIGNUP=true se production me bhi on (rate-limited 5/hour per IP)
     session_cookie_secure: bool = False
     otp_provider: str = "dev"
     otp_hash_pepper: str = DEV_PEPPER
@@ -81,10 +81,6 @@ class Settings(BaseSettings):
                 raise ValueError("SESSION_COOKIE_SECURE must be true outside dev")
             if self.otp_enabled and self.otp_provider == "dev":
                 raise ValueError("OTP_PROVIDER=dev is not allowed outside dev when OTP_ENABLED=true")
-            if self.allow_owner_signup:
-                raise ValueError(
-                    "ALLOW_OWNER_SIGNUP must be false outside dev; pehla owner app.scripts.create_owner se banao"
-                )
         return self
 
 

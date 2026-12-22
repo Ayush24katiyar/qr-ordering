@@ -12,7 +12,7 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import OperationalError
 from starlette.requests import Request
 
-from app.core.config import settings
+from app.core.config import Settings, settings
 from app.core.db import SessionLocal
 from app.core.rate_limit import get_client_ip
 from app.core.security import current_totp_step, hash_kitchen_pairing_code, sha256_hex
@@ -2058,3 +2058,24 @@ def test_admin_login_without_totp_when_disabled(client: TestClient, monkeypatch)
     r = client.post("/api/auth/login", json={"email": "nototp@example.com", "password": OWNER_PASSWORD})
     assert r.status_code == 200 and r.json()["status"] == "ok" and client.cookies.get("admin_session")
     assert client.get("/api/auth/me").status_code == 200
+
+
+def test_production_settings_allow_owner_signup():
+    prod = Settings(
+        app_env="production",
+        otp_hash_pepper="a-strong-production-pepper-value",
+        session_cookie_secure=True,
+        allow_owner_signup=True,
+        otp_enabled=False,
+    )
+    assert prod.allow_owner_signup is True
+
+    # baaki production guards waise hi fail karte hain
+    with pytest.raises(ValueError, match="OTP_HASH_PEPPER"):
+        Settings(
+            app_env="production",
+            otp_hash_pepper="short",
+            session_cookie_secure=True,
+            allow_owner_signup=True,
+            otp_enabled=False,
+        )

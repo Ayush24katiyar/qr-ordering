@@ -87,7 +87,7 @@ Maintainer guide for this repo. Hinglish + English, same style as the code comme
 | `services/orders.py` | Daily order numbering, idempotent order creation, locked daily rollup refresh, detail builders |
 | `services/otp_provider.py` | 6-digit OTP generation, dev logging (dev only), Fast2SMS HTTP adapter |
 | `services/qr.py` | Guest URL from `PUBLIC_APP_URL` + segno SVG QR |
-| `scripts/create_owner.py` | Production first-owner setup without public signup |
+| `scripts/create_owner.py` | Owner + restaurant setup from CLI (alternative when `ALLOW_OWNER_SIGNUP=false`) |
 | `scripts/seed_demo.py` | Local demo restaurant, users, menu, offers, tables T1–T6, fresh pairing code |
 | `scripts/reset_2fa.py` | TOTP reset + revoke sessions/challenges for one staff email (used when `ADMIN_TOTP_ENABLED=true`) |
 

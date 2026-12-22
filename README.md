@@ -19,7 +19,7 @@ QR table-ordering SaaS for independent Indian restaurants and hotels. A guest sc
 - No landing/marketing page: `/` is the public guest table-number entry ("Order at your table") that resolves an active table number to `/t/<qr_token>`; admin login is `/admin/login`. Set `GUEST_TABLE_ENTRY_ENABLED=false` for QR/direct-link only.
 - No online payments: guest pays at the counter; staff close the order as paid.
 - No AI, Pandas, inventory, loyalty or multi-branch.
-- No public owner signup in production (`ALLOW_OWNER_SIGNUP=false`); first owner is created by CLI.
+- Public owner signup is enabled for this deployment via `ALLOW_OWNER_SIGNUP=true` (live `/admin/register`); registration is rate-limited to 5 attempts/hour per IP and anyone can create a restaurant account while enabled. Set `false` to disable (then create owners with `uv run python -m app.scripts.create_owner`).
 - OTP is not the default path: SMS needs a paid provider and DLT registration.
 
 ## Repo layout
@@ -44,7 +44,7 @@ QR table-ordering SaaS for independent Indian restaurants and hotels. A guest sc
 | Database | Neon Postgres via Vercel Marketplace (`qr-ordering-db`, free plan, Singapore) | connected to the Vercel project; backend holds pooled `DATABASE_URL` and direct `DIRECT_DATABASE_URL` |
 
 - Vercel production env sets `BACKEND_URL` to the Render URL, so the Next `/api/*` rewrite proxies to FastAPI.
-- Backend env: `APP_ENV=production`, `SESSION_COOKIE_SECURE=true`, `OTP_ENABLED=false`, `ADMIN_TOTP_ENABLED=false` (pilot; set `true` to require TOTP for admin login), `ALLOW_OWNER_SIGNUP=false`, `GUEST_TABLE_ENTRY_ENABLED=true` (default; set `false` for QR/direct-link only), `TRUST_PROXY_HEADERS=true`, and `FRONTEND_ORIGINS` / `PUBLIC_APP_URL` set to the Vercel URL.
+- Backend env: `APP_ENV=production`, `SESSION_COOKIE_SECURE=true`, `OTP_ENABLED=false`, `ADMIN_TOTP_ENABLED=false` (pilot; set `true` to require TOTP for admin login), `ALLOW_OWNER_SIGNUP=true` (public owner signup enabled; set `false` to disable and use `create_owner`), `GUEST_TABLE_ENTRY_ENABLED=true` (default; set `false` for QR/direct-link only), `TRUST_PROXY_HEADERS=true`, and `FRONTEND_ORIGINS` / `PUBLIC_APP_URL` set to the Vercel URL.
 - Source lives in the single public repo `https://github.com/Ayush24katiyar/qr-ordering` (`main`). Render builds directly from it: branch `main`, root directory `backend` (build `pip install uv && uv sync --frozen --no-dev`; start `uv run --no-sync uvicorn app.main:app --host 0.0.0.0 --port $PORT`; health check `/api/health`).
 - Live owner: `ayush24katiyar@gmail.com` (restaurant `Demo Cafe`, tables T1–T6). Credentials were shared separately. With `ADMIN_TOTP_ENABLED=false` (current default) login is email + password only; set the env var to `true` to restore the TOTP setup/verification step.
 - Live links: guest table-number entry https://qr-ordering-ayush.vercel.app/ (enter `T1` → `/t/GKbWgb-zCmr2Ml9L9RnvzQlI`), direct table T1 https://qr-ordering-ayush.vercel.app/t/GKbWgb-zCmr2Ml9L9RnvzQlI, admin login https://qr-ordering-ayush.vercel.app/admin/login, kitchen https://qr-ordering-ayush.vercel.app/kitchen.
@@ -71,7 +71,7 @@ render deploys create srv-dcl43o61egvs73cg8mdg --confirm --wait
 
 The Render CLI must be linked/authenticated first (`render whoami`).
 
-Schema migrations on Neon (run from `backend/` against the direct URL): set `APP_ENV=production`, `DATABASE_URL` (pooled `postgresql+psycopg://` URL), `DIRECT_DATABASE_URL` (direct URL), `OTP_HASH_PEPPER`, `SESSION_COOKIE_SECURE=true`, `ALLOW_OWNER_SIGNUP=false`, `OTP_ENABLED=false`, `ADMIN_TOTP_ENABLED=false`, `GUEST_TABLE_ENTRY_ENABLED=true` and `OTP_PROVIDER=fast2sms` in the environment first, then:
+Schema migrations on Neon (run from `backend/` against the direct URL): set `APP_ENV=production`, `DATABASE_URL` (pooled `postgresql+psycopg://` URL), `DIRECT_DATABASE_URL` (direct URL), `OTP_HASH_PEPPER`, `SESSION_COOKIE_SECURE=true`, `ALLOW_OWNER_SIGNUP=true`, `OTP_ENABLED=false`, `ADMIN_TOTP_ENABLED=false`, `GUEST_TABLE_ENTRY_ENABLED=true` and `OTP_PROVIDER=fast2sms` in the environment first, then:
 
 ```powershell
 uv run alembic upgrade head
@@ -139,7 +139,7 @@ The browser only calls relative `/api/*`; Next rewrites proxy to `BACKEND_URL` (
 | `/t/<qr_token>` | Guest menu and ordering for one table (QR code target) |
 | `/admin/login` | Owner/manager email + password (TOTP step only when `ADMIN_TOTP_ENABLED=true`) |
 | `/admin` | Admin shell (overview, orders, menu, tables, offers, reports, staff, kitchen devices, settings) |
-| `/admin/register` | Owner signup form; disabled in production (`ALLOW_OWNER_SIGNUP=false`) |
+| `/admin/register` | Owner signup form; enabled in production via `ALLOW_OWNER_SIGNUP=true` (rate-limited; set `false` to disable) |
 | `/kitchen` | Kitchen screen; pairs with an 8-digit code |
 | `/privacy` | Guest privacy notice |
 
@@ -235,7 +235,7 @@ Verified on this working copy:
 - Owner and manager can use orders, menu, offers, tables, reports and read settings. Owner-only: settings PATCH, staff management, and kitchen device pairing/revocation.
 - Kitchen devices pair with an 8-digit one-time code (10-minute expiry) and hold a revocable device session. They cannot access admin routes.
 - QR rotate immediately replaces the table token and revokes guest sessions plus pending OTPs for that table; old printed QR codes stop working. Table close is blocked while live orders exist, marks served unpaid orders paid and closed (cash by default), and ends guest sessions.
-- No public owner signup in production. Create the first owner with:
+- Public owner signup is enabled for this deployment via `ALLOW_OWNER_SIGNUP=true` (live `/admin/register`). Registration is rate-limited to 5 attempts/hour per IP; while enabled, anyone can create a restaurant account. Set `ALLOW_OWNER_SIGNUP=false` to disable; then create owners with:
 
 ```powershell
 uv run python -m app.scripts.create_owner --restaurant "Restaurant Name" --name "Owner Name" --email owner@example.com
@@ -248,7 +248,7 @@ uv run python -m app.scripts.create_owner --restaurant "Restaurant Name" --name 
 ## Production notes
 
 - Neon: `DATABASE_URL` uses the pooled `-pooler` host with `sslmode=require`; `DIRECT_DATABASE_URL` uses the direct host for `alembic upgrade head` (falls back to `DATABASE_URL` if unset).
-- Backend env: `APP_ENV=production`, `SESSION_COOKIE_SECURE=true`, `FRONTEND_ORIGINS`, `PUBLIC_APP_URL`, strong `OTP_HASH_PEPPER`, `OTP_ENABLED=false` for the pilot, `ADMIN_TOTP_ENABLED=false` for the pilot (set `true` before wider production use), `ALLOW_OWNER_SIGNUP=false`, `GUEST_TABLE_ENTRY_ENABLED=true` (default; set `false` for QR/direct-link only). Startup fails outside `dev`/`test` if dev defaults are left in place.
+- Backend env: `APP_ENV=production`, `SESSION_COOKIE_SECURE=true`, `FRONTEND_ORIGINS`, `PUBLIC_APP_URL`, strong `OTP_HASH_PEPPER`, `OTP_ENABLED=false` for the pilot, `ADMIN_TOTP_ENABLED=false` for the pilot (set `true` before wider production use), `ALLOW_OWNER_SIGNUP=true` (public owner signup enabled; set `false` to disable and use `create_owner`), `GUEST_TABLE_ENTRY_ENABLED=true` (default; set `false` for QR/direct-link only). Startup fails outside `dev`/`test` if dev defaults are left in place.
 - `TRUST_PROXY_HEADERS=true` only behind a trusted Nginx that routes `/api/` directly to FastAPI and appends the real client IP as the rightmost `X-Forwarded-For` entry (for example `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`). Never expose FastAPI directly with trust enabled. Without such a proxy, per-IP rate-limit buckets collapse; per-email, per-phone+table and table buckets still apply.
 - Frontend: set `BACKEND_URL=http://127.0.0.1:8000`, run `npm run build`, then `npm run start`. Standalone output is optional later.
 - Hosting and cost numbers are in `qr-ordering-owner-brief.md` Part B (internal). Do not duplicate that table here. No Cloudflare at launch.

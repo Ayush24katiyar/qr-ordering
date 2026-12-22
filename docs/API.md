@@ -26,7 +26,7 @@ The browser only calls same-origin relative `/api/*` URLs. Next.js rewrites `/ap
 | Guest table-number entry ("Order at your table") | `/` (optional `?restaurant=<slug>`) |
 | Guest menu/order for one table | `/t/<qr_token>` |
 | Owner/manager login | `/admin/login` (password only while `ADMIN_TOTP_ENABLED=false`) |
-| Owner signup | `/admin/register` (disabled in production: `ALLOW_OWNER_SIGNUP=false`) |
+| Owner signup | `/admin/register` (enabled for this deployment via `ALLOW_OWNER_SIGNUP=true`; rate-limited; set `false` to disable) |
 | Admin shell and pages | `/admin`, `/admin/orders`, `/admin/menu`, `/admin/tables`, `/admin/offers`, `/admin/reports`, `/admin/staff` (owner), `/admin/kitchen` (owner), `/admin/settings` |
 | Kitchen screen / pairing | `/kitchen` |
 | Guest privacy notice | `/privacy` |
@@ -43,7 +43,7 @@ The browser only calls same-origin relative `/api/*` URLs. Next.js rewrites `/ap
 
 | Method | Path | Auth | Notes |
 | --- | --- | --- | --- |
-| POST | `/api/auth/register-owner` | none | `201`. Gated by `ALLOW_OWNER_SIGNUP`; rate-limited. |
+| POST | `/api/auth/register-owner` | none | `201`. Gated by `ALLOW_OWNER_SIGNUP` (enabled live via `true`; `403` when `false`); rate-limited 5/hour per IP. Anyone can create a restaurant account while enabled. |
 | POST | `/api/auth/login` | none | Email + password; sets admin cookies, or returns a TOTP challenge when `ADMIN_TOTP_ENABLED=true`. |
 | GET | `/api/auth/totp-qr` | none (challenge token) | TOTP setup QR during a login challenge; `404` when TOTP is disabled. |
 | POST | `/api/auth/login/totp` | none | Completes TOTP login; `400` when TOTP is disabled. |
@@ -195,6 +195,6 @@ Rules (see `backend/app/core/middleware.py`):
 - `GUEST_TABLE_ENTRY_ENABLED` — default `true`; enables `/api/guest/resolve-table` and the `/` table-number entry. Live flag is default `true`; set `false` for QR/direct-link only.
 - `OTP_ENABLED` — default `false` in production; OTP request/verify are disabled (`400`) and `session/start` is the direct path.
 - `ADMIN_TOTP_ENABLED` — default `false` in production; admin login is email + password only; `login/totp` returns `400` and `totp-qr` returns `404`.
-- `ALLOW_OWNER_SIGNUP` — `false` in production; create the first owner with `uv run python -m app.scripts.create_owner`.
+- `ALLOW_OWNER_SIGNUP` — enabled for this deployment via `true` (live `/admin/register`); registration is rate-limited to 5 attempts/hour per IP and anyone can create a restaurant account while enabled. Set `false` to disable and create owners with `uv run python -m app.scripts.create_owner`.
 - `TRUST_PROXY_HEADERS` — only `true` behind a trusted proxy; affects client-IP rate-limit buckets.
 - Other production env: `APP_ENV=production`, `SESSION_COOKIE_SECURE=true`, `FRONTEND_ORIGINS`, `PUBLIC_APP_URL` (Vercel URL), `BACKEND_URL` (Vercel rewrite target = Render URL), `OTP_HASH_PEPPER` (strong secret).
