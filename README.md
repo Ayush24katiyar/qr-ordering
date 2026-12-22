@@ -62,8 +62,7 @@ Git auto-deploy is not connected; `vercel git connect` can be added later.
 Backend (commit to private `main`, then update the mirror; Render auto-deploys on push to the mirror's `main`):
 
 ```powershell
-git subtree split --prefix=backend -b deploy-api
-git push --force https://github.com/Ayush24katiyar/qr-ordering-api-deploy.git deploy-api:main
+git subtree push --prefix=backend https://github.com/Ayush24katiyar/qr-ordering-api-deploy.git main
 ```
 
 Schema migrations on Neon (run from `backend/` against the direct URL): set `APP_ENV=production`, `DATABASE_URL` (pooled `postgresql+psycopg://` URL), `DIRECT_DATABASE_URL` (direct URL), `OTP_HASH_PEPPER`, `SESSION_COOKIE_SECURE=true`, `ALLOW_OWNER_SIGNUP=false`, `OTP_ENABLED=false` and `OTP_PROVIDER=fast2sms` in the environment first, then:
