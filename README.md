@@ -32,6 +32,48 @@ QR table-ordering SaaS for independent Indian restaurants and hotels. A guest sc
 └── .gitignore
 ```
 
+## Live deployment
+
+| Part | Where | URL / notes |
+| --- | --- | --- |
+| Frontend | Vercel project `qr-ordering-ayush` (Next.js) | https://qr-ordering-ayush.vercel.app |
+| Backend | Render web service `qr-ordering-api` (free plan, Singapore) | https://qr-ordering-api-2eep.onrender.com, health at `/api/health` |
+| Database | Neon Postgres via Vercel Marketplace (`qr-ordering-db`, free plan, Singapore) | connected to the Vercel project; backend holds pooled `DATABASE_URL` and direct `DIRECT_DATABASE_URL` |
+
+- Vercel production env sets `BACKEND_URL` to the Render URL, so the Next `/api/*` rewrite proxies to FastAPI.
+- Backend env: `APP_ENV=production`, `SESSION_COOKIE_SECURE=true`, `OTP_ENABLED=false`, `ALLOW_OWNER_SIGNUP=false`, `TRUST_PROXY_HEADERS=true`, and `FRONTEND_ORIGINS` / `PUBLIC_APP_URL` set to the Vercel URL.
+- Source lives in the private repo `Ayush24katiyar/qr-ordering-ayush` (`main`). Render's GitHub App could not read that repo, so Render builds from the backend-only public mirror `Ayush24katiyar/qr-ordering-api-deploy` (`main`, `backend/` tree only, no `.env`). If Render is later granted access to the private repo, point the Render service at it and delete the mirror.
+- Live owner: `ayush24katiyar@gmail.com` (restaurant `Demo Cafe`, tables T1–T6). Credentials were shared separately; first login requires TOTP setup.
+- Sample guest link: https://qr-ordering-ayush.vercel.app/t/GKbWgb-zCmr2Ml9L9RnvzQlI
+- Verified live: `/` → 307 `/admin/login`, `/api/health` 200 through the proxy, guest menu with `otp_required=false`, cart quote, `session/start` with Secure cookies, order placed → tracked → cancelled (one cancelled smoke-test order remains in live data), admin login `totp_setup_required`, TOTP setup and table QR SVGs 200.
+- Free tier: the Render web service spins down after inactivity, so the first request after idle can take ~30–60 seconds. OTP stays off in production until a paid SMS provider and DLT registration are in place.
+
+### Redeploy
+
+Frontend (Vercel CLI is linked to the project; production `BACKEND_URL` is already set):
+
+```powershell
+cd frontend
+vercel --prod --yes
+```
+
+Git auto-deploy is not connected; `vercel git connect` can be added later.
+
+Backend (commit to private `main`, then update the mirror; Render auto-deploys on push to the mirror's `main`):
+
+```powershell
+git subtree split --prefix=backend -b deploy-api
+git push --force https://github.com/Ayush24katiyar/qr-ordering-api-deploy.git deploy-api:main
+```
+
+Schema migrations on Neon (run from `backend/` against the direct URL): set `APP_ENV=production`, `DATABASE_URL` (pooled `postgresql+psycopg://` URL), `DIRECT_DATABASE_URL` (direct URL), `OTP_HASH_PEPPER`, `SESSION_COOKIE_SECURE=true`, `ALLOW_OWNER_SIGNUP=false`, `OTP_ENABLED=false` and `OTP_PROVIDER=fast2sms` in the environment first, then:
+
+```powershell
+uv run alembic upgrade head
+```
+
+Never commit or paste real secrets in docs.
+
 ## Quick start (Windows PowerShell)
 
 Run commands from the repo root unless a step says otherwise.
