@@ -4,15 +4,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import OfferForm from "@/components/admin/OfferForm";
-import {
-  Button,
-  EmptyState,
-  Notice,
-  PageHeader,
-  Spinner,
-  Switch,
-  cardCls,
-} from "@/components/ui";
+import { Button, EmptyState, Notice, PageHeader, Spinner, Switch } from "@/components/ui";
 import { api, errorMessage, isAbortError } from "@/lib/api";
 import { formatActiveDays } from "@/lib/format";
 import { formatPaise } from "@/lib/money";
@@ -102,7 +94,7 @@ export default function AdminOffersPage() {
       ) : null}
 
       {loading && !offers ? (
-        <div className="flex items-center gap-2 py-10 text-sm text-stone-500">
+        <div className="flex items-center gap-2 py-10 text-sm text-muted">
           <Spinner /> Loading offers...
         </div>
       ) : null}
@@ -121,54 +113,61 @@ export default function AdminOffersPage() {
       ) : null}
 
       {offers && offers.length > 0 ? (
-        <div className={cardCls}>
-          <ul className="divide-y divide-stone-100">
-            {offers.map((offer) => (
-              <li key={String(offer.id)} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-                <div className="min-w-[220px] flex-1">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-sm font-semibold text-stone-900">{offer.name}</span>
-                    {offer.code ? (
-                      <code className="rounded bg-orange-50 px-1.5 py-0.5 text-xs font-bold text-orange-800">
-                        {offer.code}
-                      </code>
-                    ) : (
-                      <span className="rounded bg-sky-50 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-sky-700">
-                        Auto apply
-                      </span>
-                    )}
-                    {!offer.active ? (
-                      <span className="rounded bg-stone-200 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-stone-600">
-                        Inactive
-                      </span>
-                    ) : null}
-                  </div>
-                  <p className="mt-1 text-sm text-stone-700">
-                    {discountSummary(offer)}
-                    {offer.min_order_paise > 0 ? ` · on orders of ${formatPaise(offer.min_order_paise)} or more` : ""}
-                  </p>
-                  <p className="mt-0.5 text-xs text-stone-500">
-                    {formatActiveDays(offer.active_days)}
-                    {offer.start_time && offer.end_time ? ` · ${offer.start_time}–${offer.end_time}` : " · All day"}
-                  </p>
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          {offers.map((offer) => (
+            <article key={String(offer.id)} className="rounded-card border border-line bg-surface p-4">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                  <h2 className="font-display text-[20px] font-semibold leading-tight text-ink">{offer.name}</h2>
+                  {offer.code ? (
+                    <code className="rounded-full border border-line bg-canvas px-2.5 py-1 font-mono text-[12px] text-ink">
+                      {offer.code}
+                    </code>
+                  ) : (
+                    <span className="rounded-full border border-line bg-canvas px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                      Auto apply
+                    </span>
+                  )}
                 </div>
-                <div className="flex shrink-0 items-center gap-3">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-medium text-stone-500">{offer.active ? "Active" : "Off"}</span>
-                    <Switch
-                      checked={offer.active}
-                      onChange={(next) => void toggleActive(offer, next)}
-                      disabled={busyId !== null}
-                      label={`${offer.name}: active`}
-                    />
-                  </div>
-                  <Button variant="secondary" size="sm" onClick={() => openEdit(offer)}>
-                    Edit
-                  </Button>
+                <span
+                  className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] ${
+                    offer.active ? "bg-mint text-forest" : "bg-canvas text-muted"
+                  }`}
+                >
+                  {offer.active ? "Active" : "Inactive"}
+                </span>
+              </div>
+              <p className="mt-2 text-sm text-ink">
+                {discountSummary(offer)}
+                {offer.min_order_paise > 0 ? ` · on orders of ${formatPaise(offer.min_order_paise)} or more` : ""}
+              </p>
+              <p className="mt-0.5 text-xs text-muted">
+                {formatActiveDays(offer.active_days)}
+                {offer.start_time && offer.end_time ? ` · ${offer.start_time}–${offer.end_time}` : " · All day"}
+              </p>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                    {offer.active ? "Active" : "Off"}
+                  </span>
+                  <Switch
+                    checked={offer.active}
+                    onChange={(next) => void toggleActive(offer, next)}
+                    disabled={busyId !== null}
+                    label={`${offer.name}: active`}
+                  />
                 </div>
-              </li>
-            ))}
-          </ul>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="min-h-11 sm:min-h-9"
+                  onClick={() => openEdit(offer)}
+                >
+                  Edit
+                </Button>
+              </div>
+            </article>
+          ))}
         </div>
       ) : null}
 

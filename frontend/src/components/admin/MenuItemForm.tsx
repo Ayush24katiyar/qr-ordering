@@ -385,20 +385,6 @@ export default function MenuItemForm({
               disabled={saving}
             />
           </div>
-          <div className="sm:col-span-2">
-            <label htmlFor="mi-description" className={labelCls}>
-              Description
-            </label>
-            <textarea
-              id="mi-description"
-              rows={2}
-              className={inputCls}
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-              placeholder="Short description shown on the guest menu"
-              disabled={saving}
-            />
-          </div>
           <div>
             <label htmlFor="mi-price" className={labelCls}>
               Price (₹)
@@ -414,302 +400,356 @@ export default function MenuItemForm({
               disabled={saving}
             />
           </div>
-          <div>
-            <label htmlFor="mi-tax" className={labelCls}>
-              GST rate
-            </label>
-            <select
-              id="mi-tax"
-              className={inputCls}
-              value={taxMode}
-              onChange={(event) => setTaxMode(event.target.value)}
-              disabled={saving}
-            >
-              {taxOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-            {item ? (
-              <p className="mt-1 text-xs text-stone-500">Effective rate: {formatBp(item.effective_tax_rate_bp)}</p>
-            ) : null}
-          </div>
-          <div>
-            <label htmlFor="mi-image" className={labelCls}>
-              Image URL (optional)
-            </label>
-            <input
-              id="mi-image"
-              type="text"
-              inputMode="url"
-              className={inputCls}
-              value={imageUrl}
-              onChange={(event) => setImageUrl(event.target.value)}
-              placeholder="https://..."
-              disabled={saving}
-            />
-          </div>
-          <div>
-            <label htmlFor="mi-sort" className={labelCls}>
-              Sort order
-            </label>
-            <input
-              id="mi-sort"
-              type="number"
-              step={1}
-              className={inputCls}
-              value={sortOrder}
-              onChange={(event) => setSortOrder(event.target.value)}
-              disabled={saving}
-            />
-          </div>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 sm:col-span-2">
-            <label className="flex h-10 items-center gap-2 text-sm font-medium text-stone-700">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            <label className="flex min-h-11 items-center gap-2 text-sm font-medium text-ink">
               <input
                 type="checkbox"
-                className="h-4 w-4 accent-orange-600"
+                className="h-4 w-4 accent-accent"
                 checked={isVeg}
                 onChange={(event) => setIsVeg(event.target.checked)}
                 disabled={saving}
               />
               Vegetarian
             </label>
-            <label className="flex h-10 items-center gap-2 text-sm font-medium text-stone-700">
+            <label className="flex min-h-11 items-center gap-2 text-sm font-medium text-ink">
               <input
                 type="checkbox"
-                className="h-4 w-4 accent-orange-600"
-                checked={isCombo}
-                onChange={(event) => setIsCombo(event.target.checked)}
-                disabled={saving}
-              />
-              Combo item
-            </label>
-            <label className="flex h-10 items-center gap-2 text-sm font-medium text-stone-700">
-              <input
-                type="checkbox"
-                className="h-4 w-4 accent-orange-600"
+                className="h-4 w-4 accent-accent"
                 checked={isAvailable}
                 onChange={(event) => setIsAvailable(event.target.checked)}
                 disabled={saving}
               />
               Available
             </label>
-            <label className="flex h-10 items-center gap-2 text-sm font-medium text-stone-700">
-              <input
-                type="checkbox"
-                className="h-4 w-4 accent-orange-600"
-                checked={isArchived}
-                onChange={(event) => setIsArchived(event.target.checked)}
-                disabled={saving}
-              />
-              Archived
-            </label>
           </div>
         </section>
 
-        {isCombo ? (
-          <section aria-label="Combo components">
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <h3 className="text-sm font-bold text-stone-900">Combo components</h3>
-              <Button variant="secondary" size="sm" onClick={addComponent} disabled={saving}>
-                Add component
-              </Button>
-            </div>
-            {components.length === 0 ? (
-              <p className="text-sm text-stone-500">
-                Add what the combo includes, e.g. 1 × Fries, 1 × Cold Drink.
-              </p>
-            ) : (
-              <div className="space-y-2">
-                {components.map((component, index) => (
-                  <div key={component.key} className="flex flex-wrap items-center gap-2">
-                    <input
-                      type="text"
-                      aria-label={`Component ${index + 1} name`}
-                      className={`${inputCls} min-w-[180px] flex-1`}
-                      value={component.name}
-                      onChange={(event) => updateComponent(component.key, { name: event.target.value })}
-                      placeholder="Component name, e.g. French Fries"
-                      disabled={saving}
-                    />
-                    <input
-                      type="number"
-                      min={1}
-                      step={1}
-                      aria-label={`Component ${index + 1} quantity`}
-                      className={`${inputCls} w-24`}
-                      value={component.quantity}
-                      onChange={(event) => updateComponent(component.key, { quantity: event.target.value })}
-                      disabled={saving}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => removeComponent(component.key)}
-                      aria-label={`Remove component ${index + 1}`}
-                      className="flex h-10 w-10 items-center justify-center rounded-lg text-lg text-stone-500 hover:bg-red-50 hover:text-red-700"
-                      disabled={saving}
-                    >
-                      ×
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-        ) : null}
+        <details className="group" open={Boolean(item)}>
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-field border border-line bg-canvas px-3.5 text-[13px] font-medium text-ink [&::-webkit-details-marker]:hidden">
+            <span>More options · description, tax, image, combos &amp; options</span>
+            <svg
+              viewBox="0 0 24 24"
+              className="h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              aria-hidden="true"
+            >
+              <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </summary>
 
-        <section aria-label="Option groups">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-stone-900">Option groups</h3>
-            <Button variant="secondary" size="sm" onClick={addGroup} disabled={saving}>
-              Add option group
-            </Button>
-          </div>
-          {groups.length === 0 ? (
-            <p className="text-sm text-stone-500">
-              No option groups. Add one for choices like portion size, add-ons or spice level.
-            </p>
-          ) : (
-            <div className="space-y-3">
-              {groups.map((group, groupIndex) => {
-                const groupTitle = group.name.trim() || `Option group ${groupIndex + 1}`;
-                return (
-                  <div key={group.key} className="rounded-xl border border-stone-200 bg-stone-50 p-3">
-                    <div className="flex flex-wrap items-end gap-2">
-                      <div className="min-w-[180px] flex-1">
-                        <label htmlFor={`grp-name-${group.key}`} className={labelCls}>
-                          Group name
-                        </label>
+          <div className="mt-3 space-y-5">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <label htmlFor="mi-description" className={labelCls}>
+                  Description
+                </label>
+                <textarea
+                  id="mi-description"
+                  rows={2}
+                  className={inputCls}
+                  value={description}
+                  onChange={(event) => setDescription(event.target.value)}
+                  placeholder="Short description shown on the guest menu"
+                  disabled={saving}
+                />
+              </div>
+              <div>
+                <label htmlFor="mi-tax" className={labelCls}>
+                  GST rate
+                </label>
+                <select
+                  id="mi-tax"
+                  className={inputCls}
+                  value={taxMode}
+                  onChange={(event) => setTaxMode(event.target.value)}
+                  disabled={saving}
+                >
+                  {taxOptions.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+                {item ? (
+                  <p className="mt-1 text-xs text-muted">Effective rate: {formatBp(item.effective_tax_rate_bp)}</p>
+                ) : null}
+              </div>
+              <div>
+                <label htmlFor="mi-image" className={labelCls}>
+                  Image URL (optional)
+                </label>
+                <input
+                  id="mi-image"
+                  type="text"
+                  inputMode="url"
+                  className={inputCls}
+                  value={imageUrl}
+                  onChange={(event) => setImageUrl(event.target.value)}
+                  placeholder="https://..."
+                  disabled={saving}
+                />
+              </div>
+              <div>
+                <label htmlFor="mi-sort" className={labelCls}>
+                  Sort order
+                </label>
+                <input
+                  id="mi-sort"
+                  type="number"
+                  step={1}
+                  className={inputCls}
+                  value={sortOrder}
+                  onChange={(event) => setSortOrder(event.target.value)}
+                  disabled={saving}
+                />
+              </div>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+                <label className="flex min-h-11 items-center gap-2 text-sm font-medium text-ink">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 accent-accent"
+                    checked={isCombo}
+                    onChange={(event) => setIsCombo(event.target.checked)}
+                    disabled={saving}
+                  />
+                  Combo item
+                </label>
+                <label className="flex min-h-11 items-center gap-2 text-sm font-medium text-ink">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 accent-accent"
+                    checked={isArchived}
+                    onChange={(event) => setIsArchived(event.target.checked)}
+                    disabled={saving}
+                  />
+                  Archived
+                </label>
+              </div>
+            </div>
+
+            {isCombo ? (
+              <section aria-label="Combo components">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <h3 className="font-display text-[18px] font-semibold text-ink">Combo components</h3>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="min-h-11 sm:min-h-9"
+                    onClick={addComponent}
+                    disabled={saving}
+                  >
+                    Add component
+                  </Button>
+                </div>
+                {components.length === 0 ? (
+                  <p className="text-sm text-muted">
+                    Add what the combo includes, e.g. 1 × Fries, 1 × Cold Drink.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {components.map((component, index) => (
+                      <div key={component.key} className="flex flex-wrap items-center gap-2">
                         <input
-                          id={`grp-name-${group.key}`}
                           type="text"
-                          className={inputCls}
-                          value={group.name}
-                          onChange={(event) => updateGroup(group.key, { name: event.target.value })}
-                          placeholder="e.g. Choose a drink"
+                          aria-label={`Component ${index + 1} name`}
+                          className={`${inputCls} min-w-[180px] flex-1`}
+                          value={component.name}
+                          onChange={(event) => updateComponent(component.key, { name: event.target.value })}
+                          placeholder="Component name, e.g. French Fries"
                           disabled={saving}
                         />
-                      </div>
-                      <div className="w-20">
-                        <label htmlFor={`grp-min-${group.key}`} className={labelCls}>
-                          Min
-                        </label>
                         <input
-                          id={`grp-min-${group.key}`}
-                          type="number"
-                          min={0}
-                          step={1}
-                          className={inputCls}
-                          value={group.minSelect}
-                          onChange={(event) => updateGroup(group.key, { minSelect: event.target.value })}
-                          disabled={saving}
-                        />
-                      </div>
-                      <div className="w-20">
-                        <label htmlFor={`grp-max-${group.key}`} className={labelCls}>
-                          Max
-                        </label>
-                        <input
-                          id={`grp-max-${group.key}`}
                           type="number"
                           min={1}
                           step={1}
-                          className={inputCls}
-                          value={group.maxSelect}
-                          onChange={(event) => updateGroup(group.key, { maxSelect: event.target.value })}
+                          aria-label={`Component ${index + 1} quantity`}
+                          className={`${inputCls} w-24`}
+                          value={component.quantity}
+                          onChange={(event) => updateComponent(component.key, { quantity: event.target.value })}
                           disabled={saving}
                         />
+                        <button
+                          type="button"
+                          onClick={() => removeComponent(component.key)}
+                          aria-label={`Remove component ${index + 1}`}
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-field text-lg text-danger transition-colors hover:bg-danger-soft disabled:opacity-50"
+                          disabled={saving}
+                        >
+                          ×
+                        </button>
                       </div>
-                      <label className="flex h-10 items-center gap-2 text-sm font-medium text-stone-700">
-                        <input
-                          type="checkbox"
-                          className="h-4 w-4 accent-orange-600"
-                          checked={group.required}
-                          onChange={(event) => {
-                            const required = event.target.checked;
-                            // Required group ka min 0 nahi ho sakta — auto 1 kar do.
-                            updateGroup(
-                              group.key,
-                              required
-                                ? { required, minSelect: Number(group.minSelect || "0") < 1 ? "1" : group.minSelect }
-                                : { required },
-                            );
-                          }}
-                          disabled={saving}
-                        />
-                        Required
-                      </label>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-red-700 hover:bg-red-50"
-                        onClick={() => removeGroup(group.key)}
-                        disabled={saving}
-                      >
-                        Remove group
-                      </Button>
-                    </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+            ) : null}
 
-                    <div className="mt-3 space-y-2">
-                      {group.options.map((option, optionIndex) => (
-                        <div key={option.key} className="flex flex-wrap items-center gap-2">
-                          <input
-                            type="text"
-                            aria-label={`${groupTitle}: option ${optionIndex + 1} name`}
-                            className={`${inputCls} min-w-[150px] flex-1`}
-                            value={option.name}
-                            onChange={(event) => updateOption(group.key, option.key, { name: event.target.value })}
-                            placeholder="Option name"
-                            disabled={saving}
-                          />
-                          <div className="w-28">
+            <section aria-label="Option groups">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <h3 className="font-display text-[18px] font-semibold text-ink">Option groups</h3>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="min-h-11 sm:min-h-9"
+                  onClick={addGroup}
+                  disabled={saving}
+                >
+                  Add option group
+                </Button>
+              </div>
+              {groups.length === 0 ? (
+                <p className="text-sm text-muted">
+                  No option groups. Add one for choices like portion size, add-ons or spice level.
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {groups.map((group, groupIndex) => {
+                    const groupTitle = group.name.trim() || `Option group ${groupIndex + 1}`;
+                    return (
+                      <div key={group.key} className="rounded-card border border-line bg-canvas p-3">
+                        <div className="flex flex-wrap items-end gap-2">
+                          <div className="min-w-[180px] flex-1">
+                            <label htmlFor={`grp-name-${group.key}`} className={labelCls}>
+                              Group name
+                            </label>
                             <input
+                              id={`grp-name-${group.key}`}
                               type="text"
-                              inputMode="decimal"
-                              aria-label={`${groupTitle}: option ${optionIndex + 1} extra price in rupees`}
                               className={inputCls}
-                              value={option.priceRupees}
-                              onChange={(event) =>
-                                updateOption(group.key, option.key, { priceRupees: event.target.value })
-                              }
-                              placeholder="Extra ₹"
+                              value={group.name}
+                              onChange={(event) => updateGroup(group.key, { name: event.target.value })}
+                              placeholder="e.g. Choose a drink"
                               disabled={saving}
                             />
                           </div>
-                          <label className="flex h-10 items-center gap-1.5 text-sm text-stone-700">
+                          <div className="w-20">
+                            <label htmlFor={`grp-min-${group.key}`} className={labelCls}>
+                              Min
+                            </label>
                             <input
-                              type="checkbox"
-                              className="h-4 w-4 accent-orange-600"
-                              checked={option.is_available}
-                              onChange={(event) =>
-                                updateOption(group.key, option.key, { is_available: event.target.checked })
-                              }
+                              id={`grp-min-${group.key}`}
+                              type="number"
+                              min={0}
+                              step={1}
+                              className={inputCls}
+                              value={group.minSelect}
+                              onChange={(event) => updateGroup(group.key, { minSelect: event.target.value })}
                               disabled={saving}
                             />
-                            Available
+                          </div>
+                          <div className="w-20">
+                            <label htmlFor={`grp-max-${group.key}`} className={labelCls}>
+                              Max
+                            </label>
+                            <input
+                              id={`grp-max-${group.key}`}
+                              type="number"
+                              min={1}
+                              step={1}
+                              className={inputCls}
+                              value={group.maxSelect}
+                              onChange={(event) => updateGroup(group.key, { maxSelect: event.target.value })}
+                              disabled={saving}
+                            />
+                          </div>
+                          <label className="flex min-h-11 items-center gap-2 text-sm font-medium text-ink">
+                            <input
+                              type="checkbox"
+                              className="h-4 w-4 accent-accent"
+                              checked={group.required}
+                              onChange={(event) => {
+                                const required = event.target.checked;
+                                // Required group ka min 0 nahi ho sakta — auto 1 kar do.
+                                updateGroup(
+                                  group.key,
+                                  required
+                                    ? { required, minSelect: Number(group.minSelect || "0") < 1 ? "1" : group.minSelect }
+                                    : { required },
+                                );
+                              }}
+                              disabled={saving}
+                            />
+                            Required
                           </label>
                           <button
                             type="button"
-                            onClick={() => removeOption(group.key, option.key)}
-                            aria-label={`Remove option ${optionIndex + 1} from ${groupTitle}`}
-                            className="flex h-10 w-10 items-center justify-center rounded-lg text-lg text-stone-500 hover:bg-red-50 hover:text-red-700"
+                            onClick={() => removeGroup(group.key)}
                             disabled={saving}
+                            className="inline-flex min-h-11 items-center rounded-field px-3 text-[13px] font-medium text-danger transition-colors hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-9"
                           >
-                            ×
+                            Remove group
                           </button>
                         </div>
-                      ))}
-                      <Button variant="secondary" size="sm" onClick={() => addOption(group.key)} disabled={saving}>
-                        Add option
-                      </Button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </section>
+
+                        <div className="mt-3 space-y-2">
+                          {group.options.map((option, optionIndex) => (
+                            <div key={option.key} className="flex flex-wrap items-center gap-2">
+                              <input
+                                type="text"
+                                aria-label={`${groupTitle}: option ${optionIndex + 1} name`}
+                                className={`${inputCls} min-w-[150px] flex-1`}
+                                value={option.name}
+                                onChange={(event) => updateOption(group.key, option.key, { name: event.target.value })}
+                                placeholder="Option name"
+                                disabled={saving}
+                              />
+                              <div className="w-28">
+                                <input
+                                  type="text"
+                                  inputMode="decimal"
+                                  aria-label={`${groupTitle}: option ${optionIndex + 1} extra price in rupees`}
+                                  className={inputCls}
+                                  value={option.priceRupees}
+                                  onChange={(event) =>
+                                    updateOption(group.key, option.key, { priceRupees: event.target.value })
+                                  }
+                                  placeholder="Extra ₹"
+                                  disabled={saving}
+                                />
+                              </div>
+                              <label className="flex min-h-11 items-center gap-1.5 text-sm text-ink">
+                                <input
+                                  type="checkbox"
+                                  className="h-4 w-4 accent-accent"
+                                  checked={option.is_available}
+                                  onChange={(event) =>
+                                    updateOption(group.key, option.key, { is_available: event.target.checked })
+                                  }
+                                  disabled={saving}
+                                />
+                                Available
+                              </label>
+                              <button
+                                type="button"
+                                onClick={() => removeOption(group.key, option.key)}
+                                aria-label={`Remove option ${optionIndex + 1} from ${groupTitle}`}
+                                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-field text-lg text-danger transition-colors hover:bg-danger-soft disabled:opacity-50"
+                                disabled={saving}
+                              >
+                                ×
+                              </button>
+                            </div>
+                          ))}
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            className="min-h-11 sm:min-h-9"
+                            onClick={() => addOption(group.key)}
+                            disabled={saving}
+                          >
+                            Add option
+                          </Button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          </div>
+        </details>
       </div>
     </Modal>
   );

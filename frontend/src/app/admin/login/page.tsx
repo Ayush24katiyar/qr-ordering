@@ -129,7 +129,7 @@ export default function AdminLoginPage() {
       footer={
         <>
           New restaurant?{" "}
-          <Link href="/admin/register" className="font-semibold text-orange-700 hover:underline">
+          <Link href="/admin/register" className="font-semibold text-accent hover:underline">
             Create an account
           </Link>
         </>
@@ -178,28 +178,28 @@ export default function AdminLoginPage() {
           {error ? <Notice kind="error">{error}</Notice> : null}
 
           {step.setup ? (
-            <div className="space-y-3 rounded-xl border border-stone-200 bg-stone-50 p-4">
-              <p className="text-sm font-semibold text-stone-900">1. Scan this QR in your authenticator app</p>
+            <div className="space-y-3 rounded-card border border-line bg-canvas p-4">
+              <p className="text-sm font-semibold text-ink">1. Scan this QR in your authenticator app</p>
               <div className="flex justify-center">
                 {/* QR endpoint challenge token se SVG return karta hai */}
                 <img
                   src={`/api/auth/totp-qr?challenge=${encodeURIComponent(step.challengeToken)}`}
                   alt="Authenticator setup QR code"
-                  className="h-48 w-48 rounded-lg border border-stone-200 bg-white"
+                  className="h-48 w-48 rounded-field border border-line bg-surface"
                 />
               </div>
               {step.secret ? (
                 <div>
-                  <p className="text-sm font-semibold text-stone-900">Or enter this key manually</p>
+                  <p className="text-sm font-semibold text-ink">Or enter this key manually</p>
                   <div className="mt-1.5 flex items-center gap-2">
-                    <code className="min-w-0 flex-1 break-all rounded-lg border border-stone-300 bg-white px-3 py-2 font-mono text-sm text-stone-900">
+                    <code className="min-w-0 flex-1 break-all rounded-field border border-line bg-surface px-3 py-2 font-mono text-sm text-ink">
                       {step.secret}
                     </code>
                     <CopyButton value={step.secret} />
                   </div>
                 </div>
               ) : null}
-              <p className="text-sm font-semibold text-stone-900">2. Enter the code shown in the app</p>
+              <p className="text-sm font-semibold text-ink">2. Enter the code shown in the app</p>
             </div>
           ) : null}
 
@@ -228,7 +228,7 @@ export default function AdminLoginPage() {
           <button
             type="button"
             onClick={resetToCredentials}
-            className="w-full rounded-lg py-2 text-sm font-medium text-stone-600 hover:bg-stone-100"
+            className="w-full rounded-field py-2 text-sm font-medium text-muted hover:bg-canvas"
           >
             Start over
           </button>

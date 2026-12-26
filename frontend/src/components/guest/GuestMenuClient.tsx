@@ -6,7 +6,7 @@
 // guestVerified ko bina verify/session/200 ke true karna, ya otp_required field missing hone par OTP off maan lena.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { OrderStatusBadge, Spinner, VegMark, cx } from "@/components/ui";
+import { OrderStatusBadge, VegMark, cx } from "@/components/ui";
 import { ApiError, api, errorMessage, isAbortError, isApiError, newIdempotencyKey } from "@/lib/api";
 import { formatPaise, formatPaiseShort } from "@/lib/money";
 import type {
@@ -471,8 +471,8 @@ export default function GuestMenuClient({ token }: { token: string }) {
   // ----- render -----
 
   return (
-    <div className="min-h-dvh bg-stone-100">
-      <div className="relative mx-auto min-h-dvh w-full max-w-[520px] bg-stone-50 shadow-sm">
+    <div className="min-h-dvh bg-canvas">
+      <div className="relative mx-auto min-h-dvh w-full max-w-[520px] bg-canvas lg:max-w-[1080px] lg:px-6">
         {trackOrderId !== null && menu ? (
           <OrderTrack
             key={String(trackOrderId)}
@@ -485,17 +485,40 @@ export default function GuestMenuClient({ token }: { token: string }) {
             onSessionExpired={handleSessionExpired}
           />
         ) : menuLoading && !menu ? (
-          <div className="flex min-h-dvh flex-col items-center justify-center gap-3 px-6 text-center">
-            <Spinner className="h-7 w-7 text-orange-600" />
-            <p className="text-sm text-stone-500">Loading menu...</p>
+          <div role="status" className="px-4 pt-4">
+            <span className="sr-only">Loading menu...</span>
+            <div aria-hidden="true">
+              <div className="flex h-14 items-center justify-between gap-3 border-b border-line">
+                <div className="animate-skeleton h-6 w-40 rounded-field" />
+                <div className="animate-skeleton h-7 w-20 rounded-full" />
+              </div>
+              <div className="mt-4 flex gap-2 overflow-hidden">
+                {[0, 1, 2, 3].map((index) => (
+                  <div key={index} className="animate-skeleton h-11 w-24 shrink-0 rounded-full" />
+                ))}
+              </div>
+              <div className="mt-4 space-y-3">
+                {[0, 1, 2, 3].map((index) => (
+                  <div key={index} className="flex items-start gap-3 rounded-card border border-line bg-surface p-3">
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <div className="animate-skeleton h-3 w-14 rounded" />
+                      <div className="animate-skeleton h-4 w-2/3 rounded" />
+                      <div className="animate-skeleton h-3 w-full rounded" />
+                      <div className="animate-skeleton h-4 w-16 rounded" />
+                    </div>
+                    <div className="animate-skeleton h-20 w-20 shrink-0 rounded-[18px]" />
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         ) : !menu ? (
-          <div className="flex min-h-dvh flex-col items-center justify-center px-6">
-            <div className="w-full rounded-2xl border border-stone-200 bg-white p-6 text-center">
-              <h1 className="text-lg font-bold text-stone-900">
+          <div className="flex min-h-dvh items-center justify-center px-6 py-10">
+            <div className="w-full max-w-sm rounded-sheet border border-line bg-surface p-6 text-center">
+              <h1 className="font-display text-[24px] font-semibold leading-tight text-ink">
                 {menuError?.invalid ? "This QR is not active" : "Could not load the menu"}
               </h1>
-              <p className="mt-2 text-sm leading-relaxed text-stone-600">
+              <p className="mt-2 text-sm leading-relaxed text-muted">
                 {menuError?.invalid
                   ? "This QR is not active. Please ask restaurant staff. You can also scan the QR on your table again."
                   : (menuError?.message ?? "Please check your connection and try again.")}
@@ -504,7 +527,7 @@ export default function GuestMenuClient({ token }: { token: string }) {
                 type="button"
                 onClick={() => void loadMenu()}
                 disabled={menuLoading}
-                className="mt-4 flex h-12 w-full items-center justify-center rounded-xl bg-orange-600 px-4 text-sm font-bold text-white hover:bg-orange-700 disabled:bg-orange-300"
+                className="mt-5 flex h-12 w-full items-center justify-center rounded-field bg-ink px-4 text-sm font-medium text-canvas hover:bg-ink/90 disabled:bg-line disabled:text-muted"
               >
                 {menuLoading ? "Retrying..." : "Retry"}
               </button>
@@ -512,199 +535,222 @@ export default function GuestMenuClient({ token }: { token: string }) {
           </div>
         ) : (
           <>
-            <header className="border-b border-stone-200 bg-white px-4 pb-3 pt-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <h1 className="truncate text-lg font-bold leading-tight text-stone-900">{menu.restaurant.name}</h1>
-                  <p className="mt-0.5 truncate text-sm text-stone-600">
-                    <span className="font-semibold text-stone-800">{menu.table.name}</span>
+            <div className="lg:flex lg:items-start lg:justify-center lg:gap-8">
+              <div className="min-w-0 lg:max-w-[680px] lg:flex-1">
+                <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-line bg-canvas/85 px-4 backdrop-blur-md">
+                  <h1 className="truncate font-display text-[20px] font-semibold leading-tight tracking-[-0.01em] text-ink">
+                    {menu.restaurant.name}
+                  </h1>
+                  <span className="shrink-0 rounded-full border border-line bg-surface px-3 py-1.5 text-[12px] font-medium text-ink">
+                    {menu.table.name}
                     {menu.table.area ? ` · ${menu.table.area}` : ""}
-                  </p>
-                </div>
-                <span className="shrink-0 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-bold text-orange-700">
-                  Pay at counter
-                </span>
-              </div>
-            </header>
+                  </span>
+                </header>
 
-            {orders.length > 0 ? (
-              <section className="border-b border-stone-200 bg-orange-50/60 px-4 py-3" aria-label="Your open orders">
-                <h2 className="text-xs font-bold uppercase tracking-wide text-stone-500">Your orders</h2>
-                <div className="mt-2 space-y-2">
-                  {orders.map((order) => {
-                    const count = order.items.reduce((total, item) => total + item.quantity, 0);
-                    return (
-                      <div key={String(order.id)} className="rounded-2xl border border-orange-200 bg-white p-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <p className="text-sm font-bold text-stone-900">#{order.order_number}</p>
-                          <OrderStatusBadge status={order.status} />
-                        </div>
-                        <StatusTracker order={order} compact />
-                        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-                          <p className="text-xs text-stone-600">
-                            {count} {count === 1 ? "item" : "items"} ·{" "}
-                            <span className="text-sm font-bold text-stone-900">{formatPaise(order.total_paise)}</span>
-                          </p>
-                          <div className="flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={scrollToMenu}
-                              className="min-h-11 rounded-lg px-3 text-sm font-bold text-stone-700 hover:bg-stone-100"
-                            >
-                              Add more items
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => openTrack(order)}
-                              className="min-h-11 rounded-lg bg-orange-600 px-3 text-sm font-bold text-white hover:bg-orange-700"
-                            >
-                              Track order
-                            </button>
+                {orders.length > 0 ? (
+                  <section className="border-b border-line bg-tint/40 px-4 py-3" aria-label="Your open orders">
+                    <h2 className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Your orders</h2>
+                    <div className="mt-2 space-y-2">
+                      {orders.map((order) => {
+                        const count = order.items.reduce((total, item) => total + item.quantity, 0);
+                        return (
+                          <div key={String(order.id)} className="rounded-card border border-line bg-surface p-3.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="font-mono text-[13px] font-medium text-ink">#{order.order_number}</p>
+                              <OrderStatusBadge status={order.status} />
+                            </div>
+                            <StatusTracker order={order} compact />
+                            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                              <p className="text-xs text-muted">
+                                {count} {count === 1 ? "item" : "items"} ·{" "}
+                                <span className="text-sm font-semibold tabular-nums text-ink">
+                                  {formatPaise(order.total_paise)}
+                                </span>
+                              </p>
+                              <div className="flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={scrollToMenu}
+                                  className="min-h-11 rounded-field px-3 text-[13px] font-medium text-muted hover:bg-canvas hover:text-ink"
+                                >
+                                  Add more items
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => openTrack(order)}
+                                  className="min-h-11 rounded-full bg-ink px-4 text-[13px] font-medium text-canvas hover:bg-ink/90"
+                                >
+                                  Track order
+                                </button>
+                              </div>
+                            </div>
                           </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
-            ) : null}
+                        );
+                      })}
+                    </div>
+                  </section>
+                ) : null}
 
-            {menu.categories.length > 0 ? (
-              <nav
-                id="menu-start"
-                aria-label="Menu categories"
-                className="sticky top-0 z-20 border-b border-stone-200 bg-stone-50/95 px-4 py-2 backdrop-blur"
-              >
-                <div className="no-scrollbar flex gap-2 overflow-x-auto">
-                  {menu.categories.map((category) => {
-                    const selected = activeCategory === String(category.id);
-                    return (
-                      <button
-                        key={String(category.id)}
-                        type="button"
-                        aria-pressed={selected}
-                        onClick={() => {
-                          setActiveCategory(String(category.id));
-                          document
-                            .getElementById(`cat-${category.id}`)
-                            ?.scrollIntoView({ behavior: "smooth", block: "start" });
-                        }}
-                        className={cx(
-                          "flex h-11 shrink-0 items-center rounded-full px-4 text-sm font-semibold transition-colors",
-                          selected
-                            ? "bg-orange-600 text-white"
-                            : "border border-stone-300 bg-white text-stone-700",
-                        )}
-                      >
-                        {category.name}
-                      </button>
-                    );
-                  })}
-                </div>
-              </nav>
-            ) : null}
+                {menu.categories.length > 0 ? (
+                  <nav
+                    id="menu-start"
+                    aria-label="Menu categories"
+                    className="sticky top-14 z-20 border-b border-line bg-canvas/85 px-4 py-2.5 backdrop-blur-md"
+                  >
+                    <div className="no-scrollbar flex gap-2 overflow-x-auto">
+                      {menu.categories.map((category) => {
+                        const selected = activeCategory === String(category.id);
+                        return (
+                          <button
+                            key={String(category.id)}
+                            type="button"
+                            aria-pressed={selected}
+                            onClick={() => {
+                              setActiveCategory(String(category.id));
+                              document
+                                .getElementById(`cat-${category.id}`)
+                                ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                            }}
+                            className={cx(
+                              "flex h-11 shrink-0 items-center rounded-full px-4 text-[13px] font-medium transition-colors",
+                              selected
+                                ? "bg-forest text-white"
+                                : "border border-line bg-surface text-ink hover:border-muted/40",
+                            )}
+                          >
+                            {category.name}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </nav>
+                ) : null}
 
-            <div
-              className={cx(
-                "px-4 pt-3",
-                cartSummary.count > 0 && !cartOpen && !selectedItem ? "pb-32" : "pb-10",
-              )}
-            >
-              {menu.categories.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-stone-300 bg-white px-4 py-8 text-center text-sm text-stone-500">
-                  The menu is being updated. Please ask restaurant staff.
+                <div
+                  className={cx(
+                    "px-4 pt-4 lg:pb-16",
+                    cartSummary.count > 0 && !cartOpen && !selectedItem ? "pb-32" : "pb-10",
+                  )}
+                >
+                  {menu.categories.length === 0 ? (
+                    <div className="rounded-card border border-dashed border-line bg-canvas/60 px-4 py-8 text-center text-sm text-muted">
+                      The menu is being updated. Please ask restaurant staff.
+                    </div>
+                  ) : (
+                    <div className="space-y-7">
+                      {menu.categories.map((category) => (
+                        <section
+                          key={String(category.id)}
+                          id={`cat-${category.id}`}
+                          className="scroll-mt-[124px]"
+                          aria-label={category.name}
+                        >
+                          <h2 className="mb-3 font-display text-[22px] font-semibold leading-tight tracking-[-0.01em] text-ink">
+                            {category.name}
+                          </h2>
+                          {category.items.length === 0 ? (
+                            <p className="rounded-card border border-dashed border-line bg-canvas/60 px-4 py-8 text-center text-sm text-muted">
+                              No items in this section yet.
+                            </p>
+                          ) : (
+                            <div className="space-y-2.5">
+                              {category.items.map((item) => (
+                                <button
+                                  key={String(item.id)}
+                                  type="button"
+                                  disabled={!item.is_available}
+                                  onClick={() => setSelectedItem(item)}
+                                  aria-label={`${item.name}, ${formatPaiseShort(item.price_paise)}${item.is_available ? "" : ", sold out"}`}
+                                  className={cx(
+                                    "flex w-full items-start gap-3 rounded-card border border-line bg-surface p-3 text-left transition-[border-color,transform] active:scale-[0.995]",
+                                    item.is_available
+                                      ? "hover:border-accent/40"
+                                      : "cursor-not-allowed opacity-60",
+                                  )}
+                                >
+                                  <div className="flex min-w-0 flex-1 flex-col">
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                      <VegMark isVeg={item.is_veg} size="sm" />
+                                      {item.is_combo ? (
+                                        <span className="rounded-full bg-tint px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-accent">
+                                          Combo
+                                        </span>
+                                      ) : null}
+                                      {!item.is_available ? (
+                                        <span className="rounded-full bg-danger-soft px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-danger">
+                                          Sold out
+                                        </span>
+                                      ) : null}
+                                    </div>
+                                    <p className="mt-1.5 text-[15px] font-semibold leading-snug text-ink">
+                                      {item.name}
+                                    </p>
+                                    {item.description ? (
+                                      <p className="mt-1 line-clamp-2 text-[12.5px] leading-relaxed text-muted">
+                                        {item.description}
+                                      </p>
+                                    ) : null}
+                                    <div className="mt-2 flex items-center gap-2">
+                                      <span className="font-mono text-[13.5px] font-medium tabular-nums text-ink">
+                                        {formatPaiseShort(item.price_paise)}
+                                      </span>
+                                      {item.is_available ? (
+                                        <span className="ml-auto inline-flex h-8 items-center rounded-full border border-line bg-canvas px-3 text-[12px] font-medium text-ink">
+                                          Add +
+                                        </span>
+                                      ) : null}
+                                    </div>
+                                  </div>
+                                  <ItemImage
+                                    src={item.image_url}
+                                    name={item.name}
+                                    className="h-20 w-20 rounded-[18px]"
+                                  />
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </section>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              ) : (
-                <div className="space-y-6">
-                  {menu.categories.map((category) => (
-                    <section
-                      key={String(category.id)}
-                      id={`cat-${category.id}`}
-                      className="scroll-mt-16"
-                      aria-label={category.name}
+              </div>
+
+              {cartSummary.count > 0 && !cartOpen && !selectedItem ? (
+                <aside className="hidden lg:sticky lg:top-24 lg:block lg:w-[320px] lg:shrink-0">
+                  <div className="rounded-card border border-line bg-surface p-5">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">YOUR ORDER</p>
+                    <p className="mt-2 font-display text-[26px] font-semibold leading-none tracking-[-0.01em] tabular-nums text-ink">
+                      {formatPaiseShort(cartSummary.subtotal)}
+                    </p>
+                    <p className="mt-2 text-[13px] tabular-nums text-muted">
+                      {cartSummary.count} {cartSummary.count === 1 ? "item" : "items"}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setCartOpen(true)}
+                      className="mt-4 flex h-12 w-full items-center justify-center rounded-field bg-ink px-4 text-sm font-medium text-canvas hover:bg-ink/90"
                     >
-                      <h2 className="mb-2 text-base font-bold text-stone-900">{category.name}</h2>
-                      {category.items.length === 0 ? (
-                        <p className="rounded-xl border border-dashed border-stone-300 bg-white px-4 py-4 text-sm text-stone-500">
-                          No items in this section yet.
-                        </p>
-                      ) : (
-                        <div className="space-y-2.5">
-                          {category.items.map((item) => (
-                            <button
-                              key={String(item.id)}
-                              type="button"
-                              disabled={!item.is_available}
-                              onClick={() => setSelectedItem(item)}
-                              aria-label={`${item.name}, ${formatPaiseShort(item.price_paise)}${item.is_available ? "" : ", sold out"}`}
-                              className={cx(
-                                "flex w-full items-stretch gap-3 rounded-2xl border border-stone-200 bg-white p-3 text-left transition-colors",
-                                item.is_available
-                                  ? "hover:border-orange-300 active:bg-orange-50/40"
-                                  : "cursor-not-allowed opacity-70",
-                              )}
-                            >
-                              <div className="flex min-w-0 flex-1 flex-col">
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  <VegMark isVeg={item.is_veg} size="sm" />
-                                  {item.is_combo ? (
-                                    <span className="rounded bg-violet-50 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-violet-700">
-                                      Combo
-                                    </span>
-                                  ) : null}
-                                  {!item.is_available ? (
-                                    <span className="rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-red-700">
-                                      Sold out
-                                    </span>
-                                  ) : null}
-                                </div>
-                                <p className="mt-1 text-[15px] font-bold leading-snug text-stone-900">{item.name}</p>
-                                <p className="mt-1 w-fit rounded-md bg-stone-100 px-2 py-0.5 text-sm font-bold text-stone-800">
-                                  {formatPaiseShort(item.price_paise)}
-                                </p>
-                                {item.description ? (
-                                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-stone-500">
-                                    {item.description}
-                                  </p>
-                                ) : null}
-                              </div>
-                              <div className="flex w-24 shrink-0 flex-col items-center gap-1.5">
-                                <ItemImage src={item.image_url} name={item.name} className="h-24 w-24 rounded-xl" />
-                                {item.is_available ? (
-                                  <span className="w-full rounded-lg border border-orange-200 bg-orange-50 py-1 text-center text-[11px] font-bold uppercase tracking-wide text-orange-700">
-                                    Add
-                                  </span>
-                                ) : (
-                                  <span className="w-full rounded-lg bg-stone-100 py-1 text-center text-[11px] font-semibold text-stone-500">
-                                    Unavailable
-                                  </span>
-                                )}
-                              </div>
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </section>
-                  ))}
-                  <p className="pb-2 text-center text-xs text-stone-400">
-                    Prices in INR. GST and discounts are shown in the cart.
-                  </p>
-                </div>
-              )}
+                      View cart →
+                    </button>
+                  </div>
+                </aside>
+              ) : null}
             </div>
 
             {cartSummary.count > 0 && !cartOpen && !selectedItem ? (
-              <div className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[520px] border-t border-stone-200 bg-white/95 px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 backdrop-blur">
+              <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[520px] px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] lg:hidden">
                 <button
                   type="button"
                   onClick={() => setCartOpen(true)}
-                  className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl bg-orange-600 px-4 text-white hover:bg-orange-700"
+                  className="pointer-events-auto flex min-h-[52px] w-full items-center justify-between gap-3 rounded-full bg-ink px-5 text-canvas shadow-float transition-transform hover:bg-ink/95 active:scale-[0.99]"
                 >
-                  <span className="text-sm font-bold">
+                  <span className="text-sm font-medium tabular-nums">
                     {cartSummary.count} {cartSummary.count === 1 ? "item" : "items"} ·{" "}
                     {formatPaiseShort(cartSummary.subtotal)}
                   </span>
-                  <span className="text-sm font-bold uppercase tracking-wide">View cart</span>
+                  <span className="text-[13px] font-medium text-canvas/90">View cart →</span>
                 </button>
               </div>
             ) : null}

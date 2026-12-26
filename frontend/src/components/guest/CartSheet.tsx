@@ -25,7 +25,7 @@ import QtyStepper from "./QtyStepper";
 import Sheet from "./Sheet";
 
 const guestInputCls =
-  "h-12 w-full rounded-xl border border-stone-300 bg-white px-3 text-base text-stone-900 placeholder:text-stone-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/30 disabled:bg-stone-100";
+  "min-h-12 w-full rounded-field border border-line bg-surface px-3.5 py-2.5 text-base text-ink placeholder:text-muted/60 transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:bg-canvas disabled:text-muted";
 
 export interface CartSheetProps {
   open: boolean;
@@ -236,11 +236,13 @@ export default function CartSheet({
 
   return (
     <Sheet open={open} onClose={onClose} title="Your cart">
-      <div className="flex items-center justify-between gap-3 border-b border-stone-200 px-4 py-3">
+      <div className="flex items-center justify-between gap-3 border-b border-line px-4 pb-3 pt-1 sm:px-5">
         <div className="min-w-0">
-          <h2 className="text-base font-bold text-stone-900">Your cart</h2>
+          <h2 className="font-display text-[24px] font-semibold leading-[1.15] tracking-[-0.01em] text-ink">
+            Your cart
+          </h2>
           {cart.length > 0 ? (
-            <p className="text-xs text-stone-500">
+            <p className="mt-0.5 text-xs text-muted">
               {cartCount} {cartCount === 1 ? "item" : "items"} · {menu.table.name}
               {menu.table.area ? ` · ${menu.table.area}` : ""}
             </p>
@@ -250,7 +252,7 @@ export default function CartSheet({
           type="button"
           onClick={onClose}
           aria-label="Close cart"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-stone-500 hover:bg-stone-100"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-canvas hover:text-ink"
         >
           <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" />
@@ -260,46 +262,46 @@ export default function CartSheet({
 
       {cart.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 py-12 text-center">
-          <p className="text-base font-bold text-stone-900">Your cart is empty</p>
-          <p className="text-sm text-stone-500">Add something from the menu to get started.</p>
+          <p className="font-display text-[24px] font-semibold text-ink">Your cart is empty</p>
+          <p className="text-sm text-muted">Add something from the menu to get started.</p>
           <button
             type="button"
             onClick={onBrowse}
-            className="mt-2 flex h-12 items-center justify-center rounded-xl bg-orange-600 px-6 text-sm font-bold text-white hover:bg-orange-700"
+            className="mt-3 flex h-12 items-center justify-center rounded-card bg-accent px-6 text-sm font-medium text-white hover:bg-accent/90"
           >
             Browse menu
           </button>
         </div>
       ) : (
         <>
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
-            <ul className="divide-y divide-stone-100">
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 sm:px-5">
+            <ul className="divide-y divide-line">
               {cart.map((line, index) => {
                 const display = displays[index];
                 const item = display.item;
                 const unavailable = !item || !item.is_available;
                 const key = `${String(line.menu_item_id)}|${line.option_ids.map(String).join(",")}|${line.notes}`;
                 return (
-                  <li key={key} className="flex items-start gap-2.5 py-3">
+                  <li key={key} className="flex items-start gap-3 py-3.5">
                     {item ? (
                       <span className="mt-0.5">
                         <VegMark isVeg={item.is_veg} size="sm" />
                       </span>
                     ) : null}
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold text-stone-900">
+                      <p className="text-[14px] font-medium text-ink">
                         {item ? item.name : "Item no longer available"}
                       </p>
                       {display.options.length > 0 ? (
-                        <p className="mt-0.5 text-xs text-stone-500">
+                        <p className="mt-0.5 text-xs text-muted">
                           {display.options.map((option) => option.name).join(", ")}
                         </p>
                       ) : null}
                       {line.notes ? (
-                        <p className="mt-0.5 text-xs font-medium text-amber-800">Note: {line.notes}</p>
+                        <p className="mt-0.5 text-xs font-medium text-warn">Note: {line.notes}</p>
                       ) : null}
                       {unavailable ? (
-                        <p className="mt-1 text-xs font-semibold text-red-700">
+                        <p className="mt-1 text-xs font-medium text-danger">
                           {item ? "Sold out right now. Remove it to continue." : "Remove it to continue."}
                         </p>
                       ) : null}
@@ -311,13 +313,13 @@ export default function CartSheet({
                           label={`Quantity for ${item?.name ?? "item"}`}
                         />
                         <div className="text-right">
-                          <p className="text-sm font-bold tabular-nums text-stone-900">
+                          <p className="font-mono text-[13.5px] font-medium tabular-nums text-ink">
                             {unavailable ? "—" : formatPaiseShort(display.unitPrice * line.quantity)}
                           </p>
                           <button
                             type="button"
                             onClick={() => onRemove(index)}
-                            className="mt-0.5 rounded px-1 py-0.5 text-xs font-semibold text-red-700 underline hover:bg-red-50"
+                            className="mt-1 rounded-field px-2 py-1.5 text-xs font-medium text-danger hover:bg-danger-soft"
                           >
                             Remove
                           </button>
@@ -330,25 +332,25 @@ export default function CartSheet({
             </ul>
 
             {/* Offer code */}
-            <div className="mt-3 rounded-xl border border-stone-200 p-3">
+            <div className="mt-3 rounded-card border border-line bg-canvas p-3.5">
               {appliedCode ? (
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-stone-900">
+                    <p className="text-sm font-medium text-ink">
                       Offer code: <span className="font-mono">{appliedCode}</span>
                     </p>
                     {quote?.applied_offer ? (
-                      <p className="text-xs font-semibold text-emerald-700">Applied: {quote.applied_offer.name}</p>
+                      <p className="text-xs font-medium text-forest">Applied: {quote.applied_offer.name}</p>
                     ) : quoteLoading ? (
-                      <p className="text-xs text-stone-500">Checking code...</p>
+                      <p className="text-xs text-muted">Checking code...</p>
                     ) : quoteError ? null : (
-                      <p className="text-xs text-stone-500">This code did not match any active offer.</p>
+                      <p className="text-xs text-muted">This code did not match any active offer.</p>
                     )}
                   </div>
                   <button
                     type="button"
                     onClick={onClearOffer}
-                    className="min-h-11 shrink-0 rounded-lg px-3 text-sm font-semibold text-orange-700 hover:bg-orange-50"
+                    className="min-h-11 shrink-0 rounded-field px-3 text-[13px] font-medium text-accent hover:bg-tint"
                   >
                     Remove
                   </button>
@@ -356,14 +358,17 @@ export default function CartSheet({
               ) : (
                 <div className="flex items-end gap-2">
                   <div className="min-w-0 flex-1">
-                    <label htmlFor="offer-code" className="mb-1 block text-xs font-bold uppercase tracking-wide text-stone-500">
+                    <label
+                      htmlFor="offer-code"
+                      className="mb-1 block font-mono text-[10px] uppercase tracking-[0.14em] text-muted"
+                    >
                       Offer code
                     </label>
                     <input
                       id="offer-code"
                       type="text"
                       autoComplete="off"
-                      className="h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-sm uppercase placeholder:normal-case placeholder:text-stone-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/30"
+                      className="h-11 w-full rounded-field border border-line bg-surface px-3.5 text-sm uppercase text-ink placeholder:normal-case placeholder:text-muted/60 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
                       placeholder="Enter code (optional)"
                       value={offerInput}
                       onChange={(event) => onOfferInputChange(event.target.value)}
@@ -379,7 +384,7 @@ export default function CartSheet({
                     type="button"
                     onClick={onApplyOffer}
                     disabled={!offerInput.trim()}
-                    className="h-11 shrink-0 rounded-lg border border-orange-600 px-4 text-sm font-bold text-orange-700 hover:bg-orange-50 disabled:border-stone-300 disabled:text-stone-400"
+                    className="h-11 shrink-0 rounded-field border border-line bg-surface px-4 text-[13px] font-medium text-ink hover:bg-tint disabled:text-muted/60 disabled:hover:bg-surface"
                   >
                     Apply
                   </button>
@@ -388,7 +393,10 @@ export default function CartSheet({
             </div>
 
             {quoteError ? (
-              <div role="alert" className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800">
+              <div
+                role="alert"
+                className="mt-3 rounded-field border border-danger/25 bg-danger-soft px-3.5 py-2.5 text-sm text-danger"
+              >
                 <p className="font-bold">Could not calculate totals</p>
                 <p className="mt-0.5">{quoteError}</p>
                 {appliedCode ? (
@@ -400,7 +408,7 @@ export default function CartSheet({
             ) : null}
 
             {quote && !quoteError ? (
-              <div className="mt-3 rounded-xl bg-stone-50 p-3">
+              <div className="mt-3 rounded-card border border-line bg-canvas p-4">
                 <TotalsBreakdown
                   totals={quote}
                   totalLabel="To pay"
@@ -413,28 +421,31 @@ export default function CartSheet({
                     },
                   ]}
                 />
-                <p className="mt-2 text-xs text-stone-500">
+                <p className="mt-2.5 text-[11.5px] leading-relaxed text-muted">
                   {quote.prices_tax_inclusive ? "Menu prices include GST." : "GST is added on top of menu prices."}
                   {quoteLoading ? " Updating..." : ""}
                 </p>
               </div>
             ) : quoteLoading && !quoteError ? (
-              <div className="mt-3 flex items-center gap-2 rounded-xl bg-stone-50 p-3 text-sm text-stone-500">
+              <div className="mt-3 flex items-center gap-2 rounded-card border border-line bg-canvas p-4 text-sm text-muted">
                 <Spinner /> Calculating total...
               </div>
             ) : null}
 
             {/* Checkout */}
-            <div className="mt-5 border-t border-stone-200 pt-4">
-              <h3 className="text-sm font-bold text-stone-900">Checkout</h3>
+            <div className="mt-5 border-t border-dashed border-line pt-4">
+              <h3 className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Checkout</h3>
 
               {checkoutError ? (
-                <div role="alert" className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+                <div
+                  role="alert"
+                  className="mt-2 rounded-field border border-danger/25 bg-danger-soft px-3.5 py-2.5 text-sm text-danger"
+                >
                   {checkoutError}
                 </div>
               ) : null}
               {checkoutNotice && !checkoutError ? (
-                <div role="status" className="mt-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+                <div role="status" className="mt-2 rounded-field border border-forest/20 bg-mint px-3.5 py-2.5 text-sm text-forest">
                   {checkoutNotice}
                 </div>
               ) : null}
@@ -442,17 +453,17 @@ export default function CartSheet({
               {!otpRequired ? (
                 /* OTP-off (pilot): name+phone se seedha order. Marketing checkbox nahi — backend isse persist nahi karta. */
                 <div className="mt-2 space-y-3">
-                  <p className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-medium text-sky-900">
+                  <p className="rounded-field border border-line bg-canvas px-3.5 py-2.5 text-xs leading-relaxed text-muted">
                     No OTP needed right now. Enter your name and mobile number to place the order.
                   </p>
                   {guestVerified ? (
-                    <p className="text-xs text-stone-500">
+                    <p className="text-xs text-muted">
                       Already verified on this device{guest?.phone_masked ? ` (${guest.phone_masked})` : ""}. We&apos;ll
                       place the order right away.
                     </p>
                   ) : null}
                   <div>
-                    <label htmlFor="guest-name" className="mb-1 block text-sm font-medium text-stone-700">
+                    <label htmlFor="guest-name" className="mb-1.5 block text-[13px] font-medium text-ink/80">
                       Your name
                     </label>
                     <input
@@ -467,11 +478,11 @@ export default function CartSheet({
                     />
                   </div>
                   <div>
-                    <label htmlFor="guest-phone" className="mb-1 block text-sm font-medium text-stone-700">
+                    <label htmlFor="guest-phone" className="mb-1.5 block text-[13px] font-medium text-ink/80">
                       Mobile number
                     </label>
-                    <div className="flex items-center overflow-hidden rounded-xl border border-stone-300 bg-white focus-within:border-orange-500 focus-within:ring-2 focus-within:ring-orange-500/30">
-                      <span className="flex h-12 items-center border-r border-stone-200 bg-stone-50 px-3 text-sm font-semibold text-stone-600">
+                    <div className="flex items-center overflow-hidden rounded-field border border-line bg-surface focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20">
+                      <span className="flex h-12 items-center border-r border-line bg-canvas px-3 text-sm font-medium text-muted">
                         +91
                       </span>
                       <input
@@ -480,7 +491,7 @@ export default function CartSheet({
                         inputMode="numeric"
                         autoComplete="tel-national"
                         maxLength={10}
-                        className="h-12 min-w-0 flex-1 bg-transparent px-3 text-base text-stone-900 placeholder:text-stone-400 focus:outline-none"
+                        className="h-12 min-w-0 flex-1 bg-transparent px-3.5 text-base text-ink placeholder:text-muted/60 focus:outline-none"
                         value={phone}
                         onChange={(event) => setPhone(cleanPhone(event.target.value))}
                         placeholder="10-digit mobile number"
@@ -488,9 +499,14 @@ export default function CartSheet({
                       />
                     </div>
                   </div>
-                  <p className="text-xs leading-relaxed text-stone-500">
+                  <p className="text-xs leading-relaxed text-muted">
                     We share your name and mobile number with the restaurant only to prepare and serve this order.{" "}
-                    <a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-semibold text-orange-700 underline">
+                    <a
+                      href="/privacy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-accent underline underline-offset-2"
+                    >
                       Privacy policy
                     </a>
                   </p>
@@ -498,12 +514,12 @@ export default function CartSheet({
                     type="button"
                     onClick={() => void place()}
                     disabled={!canPlace}
-                    className="flex min-h-12 w-full items-center justify-center rounded-xl bg-orange-600 px-4 text-base font-bold text-white hover:bg-orange-700 disabled:bg-orange-300"
+                    className="flex min-h-[52px] w-full items-center justify-center rounded-card bg-accent px-4 text-[15px] font-medium text-white transition-[background-color,transform] hover:bg-accent/90 active:scale-[0.99] disabled:bg-line disabled:text-muted"
                   >
                     {placing ? "Placing order..." : quote ? `Place order · ${formatPaise(quote.total_paise)}` : "Place order"}
                   </button>
                   {!placing && !canPlace ? (
-                    <p className="text-center text-xs text-stone-500">
+                    <p className="text-center text-xs text-muted">
                       {quoteError
                         ? "Fix the cart issue above to place the order."
                         : quoteLoading || !quote
@@ -516,9 +532,9 @@ export default function CartSheet({
                 </div>
               ) : guestVerified ? (
                 <div className="mt-2 space-y-3">
-                  <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-900">
-                    <p className="font-bold">Phone verified</p>
-                    <p className="mt-0.5 text-xs">
+                  <div className="rounded-card border border-forest/20 bg-mint px-3.5 py-3 text-sm text-forest">
+                    <p className="font-medium">Phone verified</p>
+                    <p className="mt-0.5 text-xs text-forest/80">
                       {guest?.name ? `${guest.name} · ` : ""}
                       {guest?.phone_masked ?? "This device"} — you can place the order directly.
                     </p>
@@ -527,12 +543,12 @@ export default function CartSheet({
                     type="button"
                     onClick={() => void place()}
                     disabled={!canPlace}
-                    className="flex min-h-12 w-full items-center justify-center rounded-xl bg-orange-600 px-4 text-base font-bold text-white hover:bg-orange-700 disabled:bg-orange-300"
+                    className="flex min-h-[52px] w-full items-center justify-center rounded-card bg-accent px-4 text-[15px] font-medium text-white transition-[background-color,transform] hover:bg-accent/90 active:scale-[0.99] disabled:bg-line disabled:text-muted"
                   >
                     {placing ? "Placing order..." : quote ? `Place order · ${formatPaise(quote.total_paise)}` : "Place order"}
                   </button>
                   {!canPlace && !placing ? (
-                    <p className="text-center text-xs text-stone-500">
+                    <p className="text-center text-xs text-muted">
                       {quoteError
                         ? "Fix the cart issue above to place the order."
                         : quoteLoading || !quote
@@ -544,7 +560,7 @@ export default function CartSheet({
               ) : otpStep === "form" ? (
                 <div className="mt-2 space-y-3">
                   <div>
-                    <label htmlFor="guest-name" className="mb-1 block text-sm font-medium text-stone-700">
+                    <label htmlFor="guest-name" className="mb-1.5 block text-[13px] font-medium text-ink/80">
                       Your name
                     </label>
                     <input
@@ -559,11 +575,11 @@ export default function CartSheet({
                     />
                   </div>
                   <div>
-                    <label htmlFor="guest-phone" className="mb-1 block text-sm font-medium text-stone-700">
+                    <label htmlFor="guest-phone" className="mb-1.5 block text-[13px] font-medium text-ink/80">
                       Mobile number
                     </label>
-                    <div className="flex items-center overflow-hidden rounded-xl border border-stone-300 bg-white focus-within:border-orange-500 focus-within:ring-2 focus-within:ring-orange-500/30">
-                      <span className="flex h-12 items-center border-r border-stone-200 bg-stone-50 px-3 text-sm font-semibold text-stone-600">
+                    <div className="flex items-center overflow-hidden rounded-field border border-line bg-surface focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20">
+                      <span className="flex h-12 items-center border-r border-line bg-canvas px-3 text-sm font-medium text-muted">
                         +91
                       </span>
                       <input
@@ -572,7 +588,7 @@ export default function CartSheet({
                         inputMode="numeric"
                         autoComplete="tel-national"
                         maxLength={10}
-                        className="h-12 min-w-0 flex-1 bg-transparent px-3 text-base text-stone-900 placeholder:text-stone-400 focus:outline-none"
+                        className="h-12 min-w-0 flex-1 bg-transparent px-3.5 text-base text-ink placeholder:text-muted/60 focus:outline-none"
                         value={phone}
                         onChange={(event) => setPhone(cleanPhone(event.target.value))}
                         placeholder="10-digit mobile number"
@@ -580,19 +596,24 @@ export default function CartSheet({
                       />
                     </div>
                   </div>
-                  <label className="flex items-start gap-2.5 text-xs leading-relaxed text-stone-600">
+                  <label className="flex items-start gap-2.5 text-xs leading-relaxed text-muted">
                     <input
                       type="checkbox"
-                      className="mt-0.5 h-4 w-4 shrink-0 accent-orange-600"
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-accent"
                       checked={optIn}
                       onChange={(event) => setOptIn(event.target.checked)}
                       disabled={sending}
                     />
                     <span>Send me occasional offers and updates from the restaurant. Optional.</span>
                   </label>
-                  <p className="text-xs leading-relaxed text-stone-500">
+                  <p className="text-xs leading-relaxed text-muted">
                     We share your name and mobile number with the restaurant only to prepare and serve this order.{" "}
-                    <a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-semibold text-orange-700 underline">
+                    <a
+                      href="/privacy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-accent underline underline-offset-2"
+                    >
                       Privacy policy
                     </a>
                   </p>
@@ -600,23 +621,23 @@ export default function CartSheet({
                     type="button"
                     onClick={() => void sendOtp(false)}
                     disabled={!canSend}
-                    className="flex min-h-12 w-full items-center justify-center rounded-xl bg-orange-600 px-4 text-base font-bold text-white hover:bg-orange-700 disabled:bg-orange-300"
+                    className="flex min-h-[52px] w-full items-center justify-center rounded-card bg-accent px-4 text-[15px] font-medium text-white transition-[background-color,transform] hover:bg-accent/90 active:scale-[0.99] disabled:bg-line disabled:text-muted"
                   >
                     {sending ? "Sending OTP..." : "Send OTP"}
                   </button>
                 </div>
               ) : (
                 <div className="mt-2 space-y-3">
-                  <p className="text-sm text-stone-600">
-                    Enter the 6-digit OTP sent to <span className="font-semibold text-stone-900">+91 {phone}</span>.
+                  <p className="text-sm text-muted">
+                    Enter the 6-digit OTP sent to <span className="font-medium text-ink">+91 {phone}</span>.
                   </p>
                   {devCode ? (
-                    <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900">
+                    <div className="rounded-field border border-warn/25 bg-warn-soft px-3.5 py-2.5 text-sm font-medium text-warn">
                       Dev mode code: <span className="font-mono font-bold">{devCode}</span>
                     </div>
                   ) : null}
                   <div>
-                    <label htmlFor="guest-otp" className="mb-1 block text-sm font-medium text-stone-700">
+                    <label htmlFor="guest-otp" className="mb-1.5 block text-[13px] font-medium text-ink/80">
                       OTP
                     </label>
                     <input
@@ -637,7 +658,7 @@ export default function CartSheet({
                     type="button"
                     onClick={() => void verifyOtp()}
                     disabled={otp.length !== 6 || verifying}
-                    className="flex min-h-12 w-full items-center justify-center rounded-xl bg-orange-600 px-4 text-base font-bold text-white hover:bg-orange-700 disabled:bg-orange-300"
+                    className="flex min-h-[52px] w-full items-center justify-center rounded-card bg-accent px-4 text-[15px] font-medium text-white transition-[background-color,transform] hover:bg-accent/90 active:scale-[0.99] disabled:bg-line disabled:text-muted"
                   >
                     {verifying ? "Verifying..." : "Verify OTP"}
                   </button>
@@ -646,12 +667,12 @@ export default function CartSheet({
                       type="button"
                       onClick={changeNumber}
                       disabled={sending || verifying}
-                      className="min-h-11 rounded-lg px-2 font-semibold text-stone-600 underline hover:bg-stone-100"
+                      className="min-h-11 rounded-field px-3 text-[13px] font-medium text-muted underline underline-offset-2 hover:bg-canvas"
                     >
                       Change number
                     </button>
                     {resendIn > 0 ? (
-                      <span className="px-2 text-stone-500" aria-live="polite">
+                      <span className="px-2 text-muted" aria-live="polite">
                         Resend OTP in {formatElapsed(resendIn)}
                       </span>
                     ) : (
@@ -659,7 +680,7 @@ export default function CartSheet({
                         type="button"
                         onClick={() => void sendOtp(true)}
                         disabled={sending || verifying}
-                        className="min-h-11 rounded-lg px-2 font-semibold text-orange-700 underline hover:bg-orange-50"
+                        className="min-h-11 rounded-field px-3 text-[13px] font-medium text-accent underline underline-offset-2 hover:bg-tint"
                       >
                         {sending ? "Sending..." : "Resend OTP"}
                       </button>
@@ -670,7 +691,7 @@ export default function CartSheet({
             </div>
           </div>
 
-          <div className="border-t border-stone-200 bg-white px-4 py-2.5 text-center text-xs text-stone-500">
+          <div className="border-t border-line bg-canvas px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 text-center text-xs text-muted">
             Pay at the counter. No online payment needed.
           </div>
         </>

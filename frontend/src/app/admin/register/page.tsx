@@ -68,7 +68,7 @@ export default function AdminRegisterPage() {
       footer={
         <>
           Already registered?{" "}
-          <Link href="/admin/login" className="font-semibold text-orange-700 hover:underline">
+          <Link href="/admin/login" className="font-semibold text-accent hover:underline">
             Sign in
           </Link>
         </>
@@ -77,7 +77,7 @@ export default function AdminRegisterPage() {
       {done ? (
         <div className="space-y-3 text-center">
           <Notice kind="success">Restaurant account created. Redirecting to sign in...</Notice>
-          <Link href="/admin/login" className="inline-block text-sm font-semibold text-orange-700 hover:underline">
+          <Link href="/admin/login" className="inline-block text-sm font-semibold text-accent hover:underline">
             Go to sign in now
           </Link>
         </div>
@@ -144,7 +144,7 @@ export default function AdminRegisterPage() {
               minLength={10}
               required
             />
-            <p className="mt-1 text-xs text-stone-500">Use at least 10 characters.</p>
+            <p className="mt-1 text-xs text-muted">Use at least 10 characters.</p>
           </div>
           <Button type="submit" size="lg" className="w-full" loading={busy}>
             Create account

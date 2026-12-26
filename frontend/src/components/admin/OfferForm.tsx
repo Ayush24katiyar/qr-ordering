@@ -180,7 +180,7 @@ export default function OfferForm({
             placeholder="Leave empty to auto-apply"
             disabled={saving}
           />
-          <p className="mt-1 text-xs text-stone-500">
+          <p className="mt-1 text-xs text-muted">
             With a code, guests must enter it at checkout. Without a code, the offer is applied automatically when
             eligible. The best qualifying offer is used.
           </p>
@@ -189,7 +189,7 @@ export default function OfferForm({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <span className={labelCls}>Discount type</span>
-            <div className="grid grid-cols-2 gap-1 rounded-lg border border-stone-300 bg-white p-1" role="group" aria-label="Discount type">
+            <div className="grid grid-cols-2 gap-1 rounded-field border border-line bg-surface p-1" role="group" aria-label="Discount type">
               {(["flat", "percent"] as DiscountType[]).map((type) => (
                 <button
                   key={type}
@@ -198,8 +198,8 @@ export default function OfferForm({
                   onClick={() => changeType(type)}
                   disabled={saving}
                   className={cx(
-                    "h-9 rounded-md text-sm font-semibold transition-colors",
-                    discountType === type ? "bg-orange-600 text-white" : "text-stone-600 hover:bg-stone-100",
+                    "h-9 rounded-field text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+                    discountType === type ? "bg-ink text-canvas" : "text-muted hover:bg-canvas hover:text-ink",
                   )}
                 >
                   {type === "flat" ? "Flat ₹" : "Percent %"}
@@ -265,13 +265,14 @@ export default function OfferForm({
                 <label
                   key={label}
                   className={cx(
-                    "flex h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm font-medium select-none",
-                    checked ? "border-orange-300 bg-orange-50 text-orange-800" : "border-stone-300 bg-white text-stone-700",
+                    "flex min-h-11 cursor-pointer items-center gap-2 rounded-field border px-3 text-sm font-medium select-none sm:min-h-10",
+                    checked ? "border-ink bg-ink text-canvas" : "border-line bg-surface text-ink hover:bg-canvas",
+                    saving && "cursor-not-allowed opacity-50",
                   )}
                 >
                   <input
                     type="checkbox"
-                    className="h-4 w-4 accent-orange-600"
+                    className="h-4 w-4 accent-accent"
                     checked={checked}
                     onChange={(event) => toggleDay(index, event.target.checked)}
                     disabled={saving}
@@ -281,7 +282,7 @@ export default function OfferForm({
               );
             })}
           </div>
-          <p className="mt-1 text-xs text-stone-500">Leave all unchecked to run the offer every day.</p>
+          <p className="mt-1 text-xs text-muted">Leave all unchecked to run the offer every day.</p>
         </fieldset>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -312,12 +313,17 @@ export default function OfferForm({
             />
           </div>
         </div>
-        <p className="text-xs text-stone-500">Leave both times empty for all-day offers. Set both to restrict to a window.</p>
+        <p className="text-xs text-muted">Leave both times empty for all-day offers. Set both to restrict to a window.</p>
 
-        <label className="flex h-10 items-center gap-2 text-sm font-medium text-stone-700">
+        <label
+          className={cx(
+            "flex min-h-11 items-center gap-2 text-sm font-medium text-ink sm:min-h-10",
+            saving && "cursor-not-allowed opacity-50",
+          )}
+        >
           <input
             type="checkbox"
-            className="h-4 w-4 accent-orange-600"
+            className="h-4 w-4 accent-accent"
             checked={active}
             onChange={(event) => setActive(event.target.checked)}
             disabled={saving}

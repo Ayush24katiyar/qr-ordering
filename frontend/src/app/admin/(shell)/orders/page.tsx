@@ -82,15 +82,15 @@ export default function AdminOrdersPage() {
     <div>
       <PageHeader title="Orders" subtitle="Live queue, today's orders and full history.">
         {scope === "active" ? (
-          <span className="flex items-center gap-1.5 text-xs text-stone-500">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+          <span className="flex items-center gap-1.5 text-xs text-muted">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-forest" aria-hidden="true" />
             Auto-refreshes every 5s
           </span>
         ) : null}
       </PageHeader>
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex rounded-lg border border-stone-300 bg-white p-1" role="group" aria-label="Order scope">
+        <div className="inline-flex rounded-full border border-line bg-surface p-1" role="group" aria-label="Order scope">
           {SCOPES.map((item) => (
             <button
               key={item.key}
@@ -98,8 +98,8 @@ export default function AdminOrdersPage() {
               aria-pressed={scope === item.key}
               onClick={() => changeScope(item.key)}
               className={cx(
-                "h-9 min-w-[84px] rounded-md px-4 text-sm font-semibold transition-colors",
-                scope === item.key ? "bg-orange-600 text-white" : "text-stone-600 hover:bg-stone-100",
+                "inline-flex min-h-11 min-w-[84px] items-center justify-center rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition-colors sm:min-h-9",
+                scope === item.key ? "bg-ink text-canvas" : "text-muted hover:text-ink",
               )}
             >
               {item.label}
@@ -109,7 +109,7 @@ export default function AdminOrdersPage() {
         <button
           type="button"
           onClick={() => void load(true)}
-          className="flex h-10 items-center gap-2 rounded-lg border border-stone-300 bg-white px-3 text-sm font-semibold text-stone-700 hover:bg-stone-50"
+          className="flex min-h-11 items-center gap-2 rounded-field border border-line bg-surface px-3.5 text-sm font-medium text-ink transition-colors hover:bg-canvas sm:min-h-9"
         >
           {loading ? <Spinner className="h-4 w-4" /> : null}
           Refresh
@@ -122,9 +122,9 @@ export default function AdminOrdersPage() {
         </Notice>
       ) : null}
 
-      <div className={cardCls}>
+      <div className={`${cardCls} overflow-hidden`}>
         {loading && orders.length === 0 ? (
-          <div className="flex items-center gap-2 px-4 py-10 text-sm text-stone-500">
+          <div className="flex items-center gap-2 px-4 py-10 text-sm text-muted">
             <Spinner /> Loading orders...
           </div>
         ) : orders.length === 0 ? (
@@ -134,30 +134,30 @@ export default function AdminOrdersPage() {
               : "No orders found in this view."}
           </EmptyState>
         ) : (
-          <ul className="divide-y divide-stone-100">
+          <ul className="divide-y divide-line">
             {orders.map((order) => (
               <li key={String(order.id)}>
                 <button
                   type="button"
                   onClick={() => setSelectedId(order.id)}
-                  className="flex w-full flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-3 text-left hover:bg-stone-50"
+                  className="flex w-full flex-wrap items-center gap-x-4 gap-y-1.5 px-3.5 py-3 text-left transition-colors hover:bg-canvas"
                 >
                   <span className="w-24 shrink-0">
-                    <span className="block truncate text-sm font-bold text-stone-900">{order.table_name}</span>
-                    <span className="block text-xs text-stone-500">#{order.order_number}</span>
+                    <span className="block truncate text-sm font-medium text-ink">{order.table_name}</span>
+                    <span className="block font-mono text-[11.5px] text-muted">#{order.order_number}</span>
                   </span>
                   <span className="min-w-[8rem] flex-1">
-                    <span className="block truncate text-sm text-stone-800">{order.guest_name || "Guest"}</span>
-                    <span className="block truncate text-xs text-stone-500">
+                    <span className="block truncate text-sm text-muted">{order.guest_name || "Guest"}</span>
+                    <span className="block truncate text-xs text-muted">
                       {order.guest_phone} · {order.item_count} {order.item_count === 1 ? "item" : "items"}
                     </span>
                   </span>
                   <span className="flex shrink-0 items-center gap-2">
                     <OrderStatusBadge status={order.status} />
-                    <span className="w-24 text-right text-sm font-semibold tabular-nums text-stone-900">
+                    <span className="w-24 text-right font-mono text-[13px] font-medium tabular-nums text-ink">
                       {formatPaise(order.total_paise)}
                     </span>
-                    <span className="w-16 text-right text-xs text-stone-500">{formatTime(order.placed_at)}</span>
+                    <span className="w-16 text-right text-xs text-muted">{formatTime(order.placed_at)}</span>
                   </span>
                 </button>
               </li>

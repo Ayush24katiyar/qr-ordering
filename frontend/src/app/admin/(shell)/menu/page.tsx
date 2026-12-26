@@ -228,7 +228,7 @@ export default function AdminMenuPage() {
       ) : null}
 
       {loading && !menu ? (
-        <div className="flex items-center gap-2 py-10 text-sm text-stone-500">
+        <div className="flex items-center gap-2 py-10 text-sm text-muted">
           <Spinner /> Loading menu...
         </div>
       ) : null}
@@ -243,8 +243,8 @@ export default function AdminMenuPage() {
       {menu ? (
         <div className="space-y-5">
           {/* Categories */}
-          <section className={`${cardCls} p-4`} aria-label="Categories">
-            <h2 className="text-sm font-bold text-stone-900">Categories</h2>
+          <section className={`${cardCls} p-4 sm:p-5`} aria-label="Categories">
+            <h2 className="font-display text-[18px] font-semibold text-ink">Categories</h2>
             <div className="mt-3 flex flex-wrap items-end gap-2">
               <div className="min-w-[180px] flex-1">
                 <label htmlFor="cat-name" className={labelCls}>
@@ -275,7 +275,13 @@ export default function AdminMenuPage() {
                   disabled={busyKey !== null}
                 />
               </div>
-              <Button variant="secondary" onClick={() => void addCategory()} loading={busyKey === "cat-add"} disabled={busyKey !== null}>
+              <Button
+                variant="secondary"
+                className="min-h-11 sm:min-h-9"
+                onClick={() => void addCategory()}
+                loading={busyKey === "cat-add"}
+                disabled={busyKey !== null}
+              >
                 Add category
               </Button>
             </div>
@@ -283,11 +289,11 @@ export default function AdminMenuPage() {
             {categories.length === 0 ? (
               <EmptyState className="mt-3">No categories yet. Add one above to start building the menu.</EmptyState>
             ) : (
-              <ul className="mt-3 divide-y divide-stone-100 rounded-lg border border-stone-200">
+              <ul className="mt-3 divide-y divide-line overflow-hidden rounded-field border border-line">
                 {categories.map((category) => {
                   const editing = editCatId !== null && String(editCatId) === String(category.id);
                   return (
-                    <li key={String(category.id)} className="flex flex-wrap items-center gap-2 px-3 py-2">
+                    <li key={String(category.id)} className="flex flex-wrap items-center gap-2 px-3 py-2.5">
                       {editing ? (
                         <>
                           <input
@@ -309,6 +315,7 @@ export default function AdminMenuPage() {
                           />
                           <Button
                             size="sm"
+                            className="min-h-11 sm:min-h-9"
                             onClick={() => void saveCategory(category)}
                             loading={busyKey === `cat-edit-${category.id}`}
                             disabled={busyKey !== null}
@@ -318,6 +325,7 @@ export default function AdminMenuPage() {
                           <Button
                             variant="secondary"
                             size="sm"
+                            className="min-h-11 sm:min-h-9"
                             onClick={() => setEditCatId(null)}
                             disabled={busyKey !== null}
                           >
@@ -326,26 +334,30 @@ export default function AdminMenuPage() {
                         </>
                       ) : (
                         <>
-                          <span className="min-w-0 flex-1 truncate text-sm font-semibold text-stone-900">
+                          <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">
                             {category.name}
-                            <span className="ml-2 text-xs font-normal text-stone-500">
+                            <span className="ml-2 font-mono text-[11px] font-normal text-muted">
                               sort {category.sort_order} · {category.items.length}{" "}
                               {category.items.length === 1 ? "item" : "items"}
                             </span>
                           </span>
-                          <Button variant="secondary" size="sm" onClick={() => startEditCategory(category)}>
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            className="min-h-11 sm:min-h-9"
+                            onClick={() => startEditCategory(category)}
+                          >
                             Rename
                           </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="text-red-700 hover:bg-red-50"
+                          <button
+                            type="button"
                             onClick={() => void deleteCategory(category)}
-                            loading={busyKey === `cat-del-${category.id}`}
                             disabled={busyKey !== null}
+                            className="inline-flex min-h-11 items-center gap-2 rounded-field px-3 text-[13px] font-medium text-danger transition-colors hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-9"
                           >
+                            {busyKey === `cat-del-${category.id}` ? <Spinner className="h-4 w-4" /> : null}
                             Delete
-                          </Button>
+                          </button>
                         </>
                       )}
                     </li>
@@ -400,72 +412,74 @@ export default function AdminMenuPage() {
             ) : (
               <div className="space-y-4">
                 {visibleCategories.map((category) => (
-                  <div key={String(category.id)} className={cardCls}>
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 px-4 py-2.5">
-                      <h3 className="text-sm font-bold text-stone-900">
+                  <div key={String(category.id)} className={`${cardCls} overflow-hidden`}>
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3.5 py-2.5">
+                      <h3 className="font-display text-[18px] font-semibold text-ink">
                         {category.name}
-                        <span className="ml-1.5 font-normal text-stone-500">({category.items.length})</span>
+                        <span className="ml-2 font-mono text-[12px] font-normal text-muted">
+                          ({category.items.length})
+                        </span>
                       </h3>
                       <button
                         type="button"
                         onClick={() => openAddItem(category.id)}
-                        className="rounded-md px-2 py-1 text-sm font-semibold text-orange-700 hover:bg-orange-50"
+                        className="inline-flex min-h-11 items-center rounded-full px-3 text-[12.5px] font-medium text-accent transition-colors hover:bg-tint sm:min-h-9"
                       >
                         + Add item
                       </button>
                     </div>
                     {category.items.length === 0 ? (
-                      <p className="px-4 py-4 text-sm text-stone-500">No items in this category yet.</p>
+                      <p className="px-3.5 py-4 text-sm text-muted">No items in this category yet.</p>
                     ) : (
-                      <ul className="divide-y divide-stone-100">
+                      <ul className="divide-y divide-line">
                         {category.items.map((item) => (
-                          <li key={String(item.id)} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+                          <li key={String(item.id)} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3.5 py-3">
                             <div className="min-w-[200px] flex-1">
                               <div className="flex flex-wrap items-center gap-1.5">
                                 <VegMark isVeg={item.is_veg} size="sm" />
                                 <span
-                                  className={`text-sm font-semibold ${
-                                    item.is_archived ? "text-stone-400 line-through" : "text-stone-900"
+                                  className={`text-sm font-medium ${
+                                    item.is_archived ? "text-muted line-through" : "text-ink"
                                   }`}
                                 >
                                   {item.name}
                                 </span>
                                 {item.is_combo ? (
-                                  <span className="rounded bg-violet-50 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-violet-700">
+                                  <span className="rounded-full bg-tint px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent">
                                     Combo
                                   </span>
                                 ) : null}
                                 {item.is_archived ? (
-                                  <span className="rounded bg-stone-200 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-stone-600">
+                                  <span className="rounded-full border border-line bg-canvas px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted">
                                     Archived
                                   </span>
                                 ) : null}
                                 {!item.is_available ? (
-                                  <span className="rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-red-700">
+                                  <span className="rounded-full bg-danger-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-danger">
                                     Sold out
                                   </span>
                                 ) : null}
                               </div>
                               {item.description ? (
-                                <p className="mt-0.5 line-clamp-1 text-xs text-stone-500">{item.description}</p>
+                                <p className="mt-0.5 line-clamp-2 text-xs text-muted">{item.description}</p>
                               ) : null}
                               {item.option_groups.length > 0 ? (
-                                <p className="mt-0.5 text-xs text-stone-500">
+                                <p className="mt-0.5 text-xs text-muted">
                                   {item.option_groups.length} option{" "}
                                   {item.option_groups.length === 1 ? "group" : "groups"}
                                 </p>
                               ) : null}
                             </div>
 
-                            <div className="w-24 shrink-0 text-sm font-semibold tabular-nums text-stone-900">
+                            <div className="w-24 shrink-0 font-mono text-[13px] font-medium tabular-nums text-ink">
                               {formatPaise(item.price_paise)}
                             </div>
-                            <div className="w-32 shrink-0 text-xs text-stone-600">
+                            <div className="w-32 shrink-0 text-xs text-muted">
                               GST {formatBp(item.effective_tax_rate_bp)}
                               {item.tax_rate_bp != null ? " (override)" : ""}
                             </div>
                             <div className="flex shrink-0 items-center gap-2">
-                              <span className="w-16 text-xs font-medium text-stone-500">
+                              <span className="w-16 text-xs font-medium text-muted">
                                 {item.is_available ? "Available" : "Sold out"}
                               </span>
                               <Switch
@@ -486,6 +500,7 @@ export default function AdminMenuPage() {
                               <Button
                                 variant="secondary"
                                 size="sm"
+                                className="min-h-11 sm:min-h-9"
                                 onClick={() => {
                                   setEditingItem(item);
                                   setFormDefaultCategory(null);
@@ -497,6 +512,7 @@ export default function AdminMenuPage() {
                               <Button
                                 variant="ghost"
                                 size="sm"
+                                className="min-h-11 sm:min-h-9"
                                 onClick={() =>
                                   void patchItem(
                                     item,

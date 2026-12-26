@@ -104,29 +104,33 @@ export default function ItemSheet({
 
   return (
     <Sheet open onClose={onClose} title={item.name}>
-      <div className="flex items-start justify-between gap-3 border-b border-stone-200 px-4 py-3">
+      <div className="flex items-start justify-between gap-3 px-4 pb-3 pt-1 sm:px-5">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
             <VegMark isVeg={item.is_veg} size="sm" />
             {item.is_combo ? (
-              <span className="rounded bg-violet-50 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-violet-700">
+              <span className="rounded-full bg-tint px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-accent">
                 Combo
               </span>
             ) : null}
             {!item.is_available ? (
-              <span className="rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-red-700">
+              <span className="rounded-full bg-danger-soft px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-danger">
                 Sold out
               </span>
             ) : null}
           </div>
-          <h2 className="mt-1 text-lg font-bold leading-snug text-stone-900">{item.name}</h2>
-          <p className="mt-0.5 text-base font-bold text-stone-900">{formatPaiseShort(item.price_paise)}</p>
+          <h2 className="mt-1.5 font-display text-[24px] font-semibold leading-[1.15] tracking-[-0.01em] text-ink">
+            {item.name}
+          </h2>
+          <p className="mt-1 font-mono text-[14px] font-medium tabular-nums text-ink">
+            {formatPaiseShort(item.price_paise)}
+          </p>
         </div>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close item details"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-stone-500 hover:bg-stone-100"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-canvas hover:text-ink"
         >
           <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" />
@@ -134,17 +138,17 @@ export default function ItemSheet({
         </button>
       </div>
 
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4">
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-5">
         {item.image_url ? (
-          <ItemImage src={item.image_url} name={item.name} className="h-44 w-full rounded-2xl" textClass="text-4xl" />
+          <ItemImage src={item.image_url} name={item.name} className="h-48 w-full rounded-[18px]" textClass="text-4xl" />
         ) : null}
 
-        {item.description ? <p className="text-sm leading-relaxed text-stone-600">{item.description}</p> : null}
+        {item.description ? <p className="text-[13.5px] leading-relaxed text-muted">{item.description}</p> : null}
 
         {item.is_combo && item.components.length > 0 ? (
-          <div className="rounded-xl bg-stone-50 p-3">
-            <p className="text-xs font-bold uppercase tracking-wide text-stone-500">Combo includes</p>
-            <ul className="mt-1.5 space-y-0.5 text-sm text-stone-800">
+          <div className="rounded-card border border-line bg-canvas p-3.5">
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">Combo includes</p>
+            <ul className="mt-1.5 space-y-0.5 text-sm text-ink">
               {item.components.map((component) => (
                 <li key={component.name}>
                   {component.quantity} × {component.name}
@@ -171,24 +175,24 @@ export default function ItemSheet({
               key={String(group.id)}
               role="group"
               aria-label={group.name}
-              className="overflow-hidden rounded-xl border border-stone-200"
+              className="overflow-hidden rounded-card border border-line bg-surface"
             >
-              <div className="flex items-start justify-between gap-2 px-3 pb-2 pt-3">
+              <div className="flex items-start justify-between gap-2 px-3.5 pb-2.5 pt-3.5">
                 <div>
-                  <p className="text-sm font-bold text-stone-900">{group.name}</p>
-                  <p className="text-xs text-stone-500">{ruleText}</p>
+                  <p className="text-sm font-semibold text-ink">{group.name}</p>
+                  <p className="mt-0.5 text-xs text-muted">{ruleText}</p>
                 </div>
                 <span
                   className={cx(
-                    "shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide",
-                    group.required ? "bg-orange-100 text-orange-800" : "bg-stone-100 text-stone-600",
+                    "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide",
+                    group.required ? "bg-tint text-accent" : "bg-canvas text-muted",
                   )}
                 >
                   {group.required ? "Required" : "Optional"}
                 </span>
               </div>
 
-              <div className="divide-y divide-stone-100 border-t border-stone-100">
+              <div className="divide-y divide-line border-t border-line">
                 {group.options.map((option) => {
                   const isSelected = chosen.some((id) => String(id) === String(option.id));
                   const disabled = !option.is_available || (!isSelected && rule.max > 1 && rule.count >= rule.max);
@@ -203,22 +207,22 @@ export default function ItemSheet({
                         if (!disabled) toggle(group, option, rule);
                       }}
                       className={cx(
-                        "flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left",
-                        disabled ? "cursor-not-allowed opacity-55" : "hover:bg-stone-50",
+                        "flex min-h-12 w-full items-center gap-3 px-3.5 py-2.5 text-left transition-colors",
+                        disabled ? "cursor-not-allowed opacity-55" : "hover:bg-canvas",
                       )}
                     >
                       <span
                         aria-hidden="true"
                         className={cx(
-                          "flex h-5 w-5 shrink-0 items-center justify-center border-2 bg-white",
-                          rule.max === 1 ? "rounded-full" : "rounded",
-                          isSelected ? "border-orange-600" : "border-stone-300",
+                          "flex h-5 w-5 shrink-0 items-center justify-center border-2 bg-surface",
+                          rule.max === 1 ? "rounded-full" : "rounded-[5px]",
+                          isSelected ? "border-accent" : "border-line",
                         )}
                       >
                         {isSelected ? (
                           <span
                             className={cx(
-                              "bg-orange-600",
+                              "bg-accent",
                               rule.max === 1 ? "h-2.5 w-2.5 rounded-full" : "h-3 w-3 rounded-[2px]",
                             )}
                           />
@@ -227,18 +231,18 @@ export default function ItemSheet({
                       <span
                         className={cx(
                           "min-w-0 flex-1 text-sm",
-                          isSelected ? "font-semibold text-stone-900" : "text-stone-700",
-                          !option.is_available ? "line-through" : "",
+                          isSelected ? "font-medium text-ink" : "text-ink/85",
+                          !option.is_available ? "line-through text-muted" : "",
                         )}
                       >
                         {option.name}
                       </span>
                       {!option.is_available ? (
-                        <span className="shrink-0 text-[10px] font-bold uppercase tracking-wide text-red-600">
+                        <span className="shrink-0 text-[10px] font-medium uppercase tracking-wide text-danger">
                           Sold out
                         </span>
                       ) : option.price_delta_paise > 0 ? (
-                        <span className="shrink-0 text-sm font-semibold tabular-nums text-stone-700">
+                        <span className="shrink-0 font-mono text-[13px] font-medium tabular-nums text-muted">
                           + {formatPaiseShort(option.price_delta_paise)}
                         </span>
                       ) : null}
@@ -248,7 +252,7 @@ export default function ItemSheet({
               </div>
 
               {rule.error ? (
-                <p className="border-t border-orange-100 bg-orange-50 px-3 py-2 text-xs font-medium text-orange-800">
+                <p className="border-t border-line bg-danger-soft px-3.5 py-2 text-xs font-medium text-danger">
                   {rule.error}
                 </p>
               ) : null}
@@ -257,14 +261,14 @@ export default function ItemSheet({
         })}
 
         <div>
-          <label htmlFor="item-notes" className="mb-1 block text-sm font-bold text-stone-900">
+          <label htmlFor="item-notes" className="mb-1.5 block text-[13px] font-medium text-ink/80">
             Notes for the kitchen (optional)
           </label>
           <textarea
             id="item-notes"
             rows={2}
             maxLength={200}
-            className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/30"
+            className="w-full rounded-field border border-line bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 transition-colors focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/20"
             placeholder="e.g. Less spicy, no onion"
             value={notes}
             onChange={(event) => setNotes(event.target.value)}
@@ -272,14 +276,14 @@ export default function ItemSheet({
         </div>
       </div>
 
-      <div className="border-t border-stone-200 bg-white px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3">
+      <div className="border-t border-line bg-surface px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 sm:px-5">
         <div className="flex items-center gap-3">
           <QtyStepper value={qty} onChange={setQty} max={50} label={`Quantity for ${item.name}`} />
           <button
             type="button"
             onClick={add}
             disabled={!canAdd}
-            className="flex h-12 flex-1 items-center justify-center rounded-xl bg-orange-600 px-4 text-sm font-bold text-white transition-colors hover:bg-orange-700 disabled:bg-orange-300"
+            className="flex h-[52px] min-w-0 flex-1 items-center justify-center rounded-card bg-accent px-4 text-[15px] font-medium text-white transition-[background-color,transform] hover:bg-accent/90 active:scale-[0.99] disabled:bg-line disabled:text-muted"
           >
             {canAdd ? `Add item · ${formatPaiseShort(lineTotal)}` : "Select required options"}
           </button>

@@ -362,6 +362,8 @@ export default function KitchenBoard({
     (order) => order.status === "placed" || order.status === "accepted" || order.status === "preparing",
   );
   const readyOrders = orders.filter((order) => order.status === "ready");
+  const newOrders = activeOrders.filter((order) => order.status === "placed" || order.status === "accepted");
+  const cookingOrders = activeOrders.filter((order) => order.status === "preparing");
 
   const renderTicket = (order: KitchenOrder) => (
     <KitchenTicket
@@ -381,25 +383,29 @@ export default function KitchenBoard({
   );
 
   return (
-    <div className="min-h-dvh bg-stone-950 text-stone-100">
-      <header className="sticky top-0 z-30 border-b border-stone-800 bg-stone-950/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
+    <div className="min-h-dvh bg-night text-night-ink">
+      <header className="sticky top-0 z-30 border-b border-night-line bg-night/95 backdrop-blur">
+        <div className="mx-auto flex min-h-16 max-w-[1600px] flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3 py-1.5 sm:px-4">
           <div className="min-w-0">
-            <h1 className="truncate text-xl font-black tracking-tight text-white">{me.restaurant.name}</h1>
-            <p className="truncate text-xs font-semibold text-stone-400">Kitchen · {me.device.label}</p>
+            <h1 className="truncate font-display text-[20px] font-semibold leading-tight tracking-[-0.01em] text-night-ink">
+              {me.restaurant.name}
+            </h1>
+            <p className="truncate font-mono text-[11px] uppercase tracking-[0.14em] text-night-muted">
+              Kitchen · {me.device.label}
+            </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span
               className={cx(
-                "flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-bold",
-                online && !reconnecting ? "bg-emerald-500/15 text-emerald-300" : "bg-red-500/20 text-red-200",
+                "flex min-h-11 items-center gap-2 rounded-full border border-night-line bg-night-2 px-3 text-[12.5px] font-medium",
+                online && !reconnecting ? "text-night-ink" : "text-red-bright",
               )}
             >
               <span
                 aria-hidden="true"
                 className={cx(
                   "h-2.5 w-2.5 rounded-full",
-                  online && !reconnecting ? "bg-emerald-400" : "animate-pulse bg-red-400",
+                  online && !reconnecting ? "bg-mint-bright" : "animate-pulse bg-red-bright",
                 )}
               />
               <span aria-live="polite">{!online ? "Offline" : reconnecting ? "Reconnecting..." : "Online"}</span>
@@ -408,12 +414,12 @@ export default function KitchenBoard({
               type="button"
               onClick={handleSound}
               className={cx(
-                "min-h-11 rounded-lg border px-3 text-sm font-black uppercase tracking-wide",
+                "min-h-11 rounded-field border px-3.5 text-[12.5px] font-medium transition-colors",
                 !soundOn
-                  ? "border-stone-600 bg-stone-900 text-stone-300 hover:bg-stone-800"
+                  ? "border-night-line bg-night-2 text-night-muted hover:text-night-ink"
                   : !audioReady
-                    ? "animate-pulse border-amber-300 bg-amber-400 text-black hover:bg-amber-300"
-                    : "border-emerald-500/50 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25",
+                    ? "animate-flash border-ember/60 bg-ember text-night"
+                    : "border-mint-bright/40 bg-mint-bright/10 text-mint-bright",
               )}
             >
               {soundLabel}
@@ -421,11 +427,11 @@ export default function KitchenBoard({
             <button
               type="button"
               onClick={() => setSoldOutOpen(true)}
-              className="min-h-11 rounded-lg border border-stone-600 bg-stone-900 px-3 text-sm font-bold text-white hover:bg-stone-800"
+              className="min-h-11 rounded-field border border-night-line bg-night-2 px-3.5 text-[12.5px] font-medium text-night-ink hover:bg-night-line"
             >
               Sold-out menu
             </button>
-            <span className="flex min-h-11 min-w-[104px] items-center justify-center rounded-lg bg-stone-900 px-3 font-mono text-lg font-bold tabular-nums text-white">
+            <span className="flex min-h-11 min-w-[104px] items-center justify-center rounded-field border border-night-line bg-night-2 px-3 font-mono text-[16px] font-medium tabular-nums text-night-ink">
               {now > 0 ? formatClock(now) : "--:--:--"}
             </span>
           </div>
@@ -433,18 +439,16 @@ export default function KitchenBoard({
       </header>
 
       {flash ? (
-        <div
-          role="alert"
-          aria-live="assertive"
-          aria-atomic="true"
-          className="animate-flash border-b-2 border-amber-300 bg-amber-400 text-black"
-        >
+        <div role="alert" aria-live="assertive" aria-atomic="true" className="border-b border-ember/40 bg-night-2">
           <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-2.5">
-            <p className="text-base font-black uppercase tracking-widest">New order received</p>
+            <p className="flex items-center gap-2 font-mono text-[13px] font-medium uppercase tracking-[0.16em] text-ember">
+              <span aria-hidden="true" className="animate-flash h-2.5 w-2.5 rounded-full bg-ember" />
+              New order received
+            </p>
             <button
               type="button"
               onClick={acknowledgeAll}
-              className="min-h-11 rounded-lg bg-black px-5 text-sm font-black uppercase tracking-wide text-amber-300 hover:bg-stone-800"
+              className="min-h-11 rounded-field bg-ember px-4 text-[13px] font-medium text-night hover:bg-ember/90"
             >
               Acknowledge
             </button>
@@ -452,56 +456,106 @@ export default function KitchenBoard({
         </div>
       ) : null}
 
-      <main className="mx-auto max-w-[1600px] px-4 pb-32 pt-5">
+      <main className="mx-auto max-w-[1600px] px-3 pb-32 pt-4 sm:px-4 sm:pt-5">
         {!loadedOnce && !loadError ? (
-          <div className="flex flex-col items-center justify-center gap-3 py-24 text-center text-stone-400">
+          <div className="flex flex-col items-center justify-center gap-3 py-24 text-center text-[13px] text-night-muted">
             <span
               aria-hidden="true"
-              className="h-8 w-8 animate-spin rounded-full border-4 border-stone-700 border-t-amber-400"
+              className="h-8 w-8 animate-spin rounded-full border-2 border-night-line border-t-ember"
             />
-            <p className="text-sm font-semibold">Loading kitchen orders...</p>
+            <p className="text-[13px] text-night-muted">Loading kitchen orders...</p>
           </div>
         ) : !loadedOnce && loadError ? (
-          <div className="mx-auto max-w-md rounded-2xl border border-red-500/50 bg-red-950/40 p-6 text-center">
-            <p className="text-base font-bold text-red-100">Could not load orders</p>
-            <p className="mt-1 text-sm text-red-200">{loadError}</p>
+          <div className="mx-auto max-w-md rounded-card border border-red-bright/40 bg-night-2 p-6 text-center">
+            <p className="text-[16px] font-medium text-night-ink">Could not load orders</p>
+            <p className="mt-1 text-[13px] text-night-muted">{loadError}</p>
             <button
               type="button"
               onClick={() => void refresh()}
-              className="mt-4 min-h-12 rounded-xl bg-white px-5 text-base font-black text-black hover:bg-stone-200"
+              className="mt-4 min-h-12 rounded-card bg-ember px-5 text-[14px] font-medium text-night hover:bg-ember/90"
             >
               Retry
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-            <section className="xl:col-span-8" aria-label="Incoming and preparing orders">
-              <h2 className="mb-3 text-sm font-black uppercase tracking-[0.18em] text-stone-400">
-                Incoming / Preparing <span className="text-stone-500">({activeOrders.length})</span>
-              </h2>
-              {activeOrders.length === 0 ? (
-                <div className="rounded-2xl border-2 border-dashed border-stone-800 px-4 py-12 text-center">
-                  <p className="text-lg font-bold text-stone-300">No active tickets</p>
-                  <p className="mt-1 text-sm text-stone-500">New orders will appear here automatically.</p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">{activeOrders.map(renderTicket)}</div>
-              )}
+          <div>
+            <section aria-label="Incoming and preparing orders">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <section
+                  className="rounded-sheet border border-night-line bg-night-2/40 p-3 sm:p-4"
+                  aria-label="New orders"
+                >
+                  <div className="mb-3 flex items-center justify-between gap-2 px-1">
+                    <h2 className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-night-muted">
+                      <span
+                        aria-hidden="true"
+                        className={cx(
+                          "h-2 w-2 rounded-full",
+                          newOrders.length > 0 ? "bg-ember" : "bg-night-line",
+                        )}
+                      />
+                      New
+                    </h2>
+                    <span className="rounded-full bg-night px-2 py-0.5 text-[11px] text-night-ink">
+                      {newOrders.length}
+                    </span>
+                  </div>
+                  {newOrders.length === 0 ? (
+                    <div className="rounded-card border border-dashed border-night-line px-4 py-10 text-center">
+                      <p className="text-[14px] font-medium text-night-ink/80">No new orders</p>
+                      <p className="mt-1 text-[12.5px] text-night-muted">New orders will appear here automatically.</p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 gap-3">{newOrders.map(renderTicket)}</div>
+                  )}
+                </section>
+
+                <section
+                  className="rounded-sheet border border-night-line bg-night-2/40 p-3 sm:p-4"
+                  aria-label="Cooking"
+                >
+                  <div className="mb-3 flex items-center justify-between gap-2 px-1">
+                    <h2 className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-night-muted">
+                      <span aria-hidden="true" className="h-2 w-2 rounded-full bg-mint-bright/80" />
+                      Cooking
+                    </h2>
+                    <span className="rounded-full bg-night px-2 py-0.5 text-[11px] text-night-ink">
+                      {cookingOrders.length}
+                    </span>
+                  </div>
+                  {cookingOrders.length === 0 ? (
+                    <div className="rounded-card border border-dashed border-night-line px-4 py-10 text-center">
+                      <p className="text-[14px] font-medium text-night-ink/80">Nothing on the stove</p>
+                      <p className="mt-1 text-[12.5px] text-night-muted">Tickets you start show up here.</p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 gap-3">{cookingOrders.map(renderTicket)}</div>
+                  )}
+                </section>
+              </div>
             </section>
 
-            <section className="xl:col-span-4" aria-label="Ready to serve">
-              <h2 className="mb-3 text-sm font-black uppercase tracking-[0.18em] text-emerald-300">
-                Ready to serve <span className="text-stone-500">({readyOrders.length})</span>
-              </h2>
+            <section className="mt-5" aria-label="Ready to serve">
+              <div className="mb-3 flex items-center justify-between gap-2 px-1">
+                <h2 className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-night-muted">
+                  <span aria-hidden="true" className="h-2 w-2 rounded-full bg-mint-bright" />
+                  Ready to serve
+                </h2>
+                <span className="rounded-full bg-night px-2 py-0.5 text-[11px] text-night-ink">
+                  {readyOrders.length}
+                </span>
+              </div>
               {readyOrders.length === 0 ? (
-                <div className="rounded-2xl border-2 border-dashed border-stone-800 px-4 py-10 text-center">
-                  <p className="text-base font-bold text-stone-300">Nothing waiting at the pass</p>
-                  <p className="mt-1 text-sm text-stone-500">
+                <div className="rounded-card border border-dashed border-night-line px-4 py-10 text-center">
+                  <p className="text-[14px] font-medium text-night-ink/80">Nothing waiting at the pass</p>
+                  <p className="mt-1 text-[12.5px] text-night-muted">
                     Tickets you mark ready show up here until they are served.
                   </p>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 gap-4">{readyOrders.map(renderTicket)}</div>
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                  {readyOrders.map(renderTicket)}
+                </div>
               )}
             </section>
           </div>
@@ -509,9 +563,9 @@ export default function KitchenBoard({
       </main>
 
       {undoList.length > 0 ? (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-stone-700 bg-stone-900/95 px-4 py-3 backdrop-blur">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-night-line bg-night-2/95 px-4 py-3 backdrop-blur">
           <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3">
-            <p className="text-sm font-bold text-stone-100">
+            <p className="text-[13px] font-medium text-night-ink">
               {undoList.length === 1
                 ? `#${undoList[0].order_number} (${undoList[0].table_name}) marked served.`
                 : `${undoList.length} orders marked served.`}
@@ -523,7 +577,7 @@ export default function KitchenBoard({
                   type="button"
                   onClick={() => void undoUndo(order)}
                   disabled={Boolean(busy[String(order.id)])}
-                  className="min-h-12 rounded-xl bg-white px-4 text-base font-black uppercase tracking-wide text-black hover:bg-stone-200 disabled:opacity-60"
+                  className="min-h-12 rounded-field border border-night-line bg-night px-4 text-[14px] font-medium text-night-ink hover:bg-night-line disabled:opacity-60"
                 >
                   Undo #{order.order_number}
                 </button>
@@ -536,14 +590,14 @@ export default function KitchenBoard({
       {actionError ? (
         <div
           role="alert"
-          className="fixed right-4 top-24 z-50 flex max-w-sm items-start gap-3 rounded-xl border border-red-400 bg-red-950 px-4 py-3 text-sm font-semibold text-red-100 shadow-2xl"
+          className="fixed right-4 top-24 z-50 flex max-w-sm items-start gap-3 rounded-card border border-red-bright/50 bg-night-2 px-4 py-3 text-[13px] font-medium text-night-ink shadow-float"
         >
           <span className="min-w-0 flex-1">{actionError}</span>
           <button
             type="button"
             onClick={() => setActionError(null)}
             aria-label="Dismiss error"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-lg text-red-200 hover:bg-red-900"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-field text-lg text-night-muted hover:bg-night-line hover:text-night-ink"
           >
             ×
           </button>

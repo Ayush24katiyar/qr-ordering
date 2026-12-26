@@ -191,7 +191,7 @@ export default function OrderDetail({
   return (
     <Modal open onClose={onClose} title={order ? `Order #${order.order_number}` : "Order details"} size="xl">
       {loading && !order ? (
-        <div className="flex items-center gap-2 py-8 text-sm text-stone-500">
+        <div className="flex items-center gap-2 py-8 text-sm text-muted">
           <Spinner /> Loading order...
         </div>
       ) : !order ? (
@@ -206,19 +206,19 @@ export default function OrderDetail({
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex flex-wrap items-start justify-between gap-3 rounded-card border border-line bg-canvas p-3.5">
             <div className="min-w-0">
-              <p className="text-2xl font-bold leading-tight text-stone-900">{order.table_name}</p>
-              <p className="mt-0.5 text-sm text-stone-600">
+              <p className="font-display text-[24px] leading-tight font-semibold tracking-[-0.01em] text-ink">{order.table_name}</p>
+              <p className="mt-0.5 text-sm text-muted">
                 {order.guest_name || "Guest"} · {order.guest_phone || order.guest_phone_masked}
               </p>
-              <p className="text-xs text-stone-500">Placed {formatDateTime(order.placed_at)}</p>
+              <p className="mt-0.5 font-mono text-[11px] text-muted">Placed {formatDateTime(order.placed_at)}</p>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
               <OrderStatusBadge status={order.status} />
               <PaymentStatusBadge status={order.payment_status} />
               {order.payment_method ? (
-                <span className="rounded-full bg-stone-100 px-2 py-0.5 text-xs font-semibold uppercase text-stone-700">
+                <span className="rounded-full border border-line bg-surface px-2.5 py-1 font-mono text-[10.5px] font-medium uppercase text-muted">
                   {order.payment_method}
                 </span>
               ) : null}
@@ -236,7 +236,7 @@ export default function OrderDetail({
           ) : null}
 
           {nextStep ? (
-            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-stone-200 bg-stone-50 p-3">
+            <div className="flex flex-wrap items-center gap-2 rounded-card border border-line bg-surface p-3">
               <Button
                 size="lg"
                 onClick={() => void setStatus(nextStep.status)}
@@ -261,7 +261,7 @@ export default function OrderDetail({
           ) : null}
 
           {canCancel && cancelOpen ? (
-            <div className="space-y-2 rounded-xl border border-red-200 bg-red-50 p-3">
+            <div className="space-y-2 rounded-card border border-danger/25 bg-danger-soft p-3.5">
               <label htmlFor="cancel-reason" className={labelCls}>
                 Cancellation reason (optional)
               </label>
@@ -292,8 +292,8 @@ export default function OrderDetail({
           ) : null}
 
           {order.status === "served" ? (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
-              <p className="text-sm font-semibold text-emerald-900">Collect payment and close the bill</p>
+            <div className="rounded-card border border-forest/20 bg-mint p-3.5">
+              <p className="text-sm font-semibold text-forest">Collect payment and close the bill</p>
               <div className="mt-2 flex flex-wrap items-end gap-2">
                 <div className="w-36">
                   <label htmlFor="close-method" className={labelCls}>
@@ -319,10 +319,10 @@ export default function OrderDetail({
           ) : null}
 
           {canDiscount ? (
-            <div className="rounded-xl border border-stone-200 p-3">
-              <p className="text-sm font-semibold text-stone-900">Manual discount</p>
+            <div className="rounded-card border border-line p-3.5">
+              <p className="font-display text-[18px] font-semibold text-ink">Manual discount</p>
               {order.manual_discount_paise > 0 ? (
-                <p className="mt-0.5 text-xs text-stone-500">
+                <p className="mt-0.5 font-mono text-[11.5px] text-muted">
                   Current manual discount: {formatPaise(order.manual_discount_paise)}
                 </p>
               ) : null}
@@ -364,27 +364,27 @@ export default function OrderDetail({
           ) : null}
 
           <section aria-label="Order items">
-            <h3 className="mb-2 text-sm font-bold text-stone-900">Items</h3>
-            <ul className="divide-y divide-stone-100 rounded-xl border border-stone-200">
+            <h3 className="mb-2 font-display text-[18px] font-semibold text-ink">Items</h3>
+            <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
               {order.items.map((item) => (
-                <li key={String(item.id)} className="flex items-start justify-between gap-3 px-3 py-2.5 text-sm">
+                <li key={String(item.id)} className="flex items-start justify-between gap-3 px-3.5 py-2.5 text-sm">
                   <div className="min-w-0">
-                    <p className="font-semibold text-stone-900">
-                      <span className="tabular-nums">{item.quantity} ×</span> {item.name}
+                    <p className="font-medium text-ink">
+                      <span className="font-mono tabular-nums text-muted">{item.quantity} ×</span> {item.name}
                       {item.is_ready ? (
-                        <span className="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-emerald-800">
+                        <span className="ml-2 rounded-full bg-mint px-2 py-0.5 text-[10px] font-semibold uppercase text-forest">
                           Ready
                         </span>
                       ) : null}
                     </p>
                     {item.options.length > 0 ? (
-                      <p className="mt-0.5 text-xs text-stone-600">
+                      <p className="mt-0.5 text-xs text-muted">
                         {item.options.map((opt) => opt.name).join(", ")}
                       </p>
                     ) : null}
-                    {item.notes ? <p className="mt-0.5 text-xs font-medium text-amber-800">Note: {item.notes}</p> : null}
+                    {item.notes ? <p className="mt-0.5 text-xs font-medium text-warn">Note: {item.notes}</p> : null}
                   </div>
-                  <span className="shrink-0 font-semibold tabular-nums text-stone-900">
+                  <span className="shrink-0 font-mono text-[13px] font-medium tabular-nums text-ink">
                     {formatPaise(item.line_total_paise)}
                   </span>
                 </li>
@@ -393,8 +393,8 @@ export default function OrderDetail({
           </section>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <section className="rounded-xl border border-stone-200 bg-stone-50 p-3" aria-label="Bill">
-              <h3 className="mb-2 text-sm font-bold text-stone-900">Bill</h3>
+            <section className="rounded-card border border-line bg-canvas p-3.5" aria-label="Bill">
+              <h3 className="mb-2 font-display text-[18px] font-semibold text-ink">Bill</h3>
               <TotalsBreakdown
                 totals={order}
                 discounts={[
@@ -409,15 +409,15 @@ export default function OrderDetail({
               />
             </section>
 
-            <section className="rounded-xl border border-stone-200 p-3" aria-label="Timestamps">
-              <h3 className="mb-2 text-sm font-bold text-stone-900">Timeline</h3>
+            <section className="rounded-card border border-line p-3.5" aria-label="Timestamps">
+              <h3 className="mb-2 font-display text-[18px] font-semibold text-ink">Timeline</h3>
               <dl className="space-y-1.5 text-sm">
                 {timestamps
                   .filter(([, value]) => Boolean(value))
                   .map(([label, value]) => (
                     <div key={label} className="flex justify-between gap-3">
-                      <dt className="text-stone-600">{label}</dt>
-                      <dd className="tabular-nums text-stone-900">{formatDateTime(value)}</dd>
+                      <dt className="text-muted">{label}</dt>
+                      <dd className="font-mono text-[12px] tabular-nums text-ink">{formatDateTime(value)}</dd>
                     </div>
                   ))}
               </dl>

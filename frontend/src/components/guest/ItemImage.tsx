@@ -22,7 +22,7 @@ export default function ItemImage({
     return (
       <div
         aria-hidden="true"
-        className={`flex shrink-0 items-center justify-center bg-stone-100 font-bold text-stone-400 ${className} ${textClass}`}
+        className={`flex shrink-0 items-center justify-center bg-skeleton font-display text-muted/50 ${className} ${textClass}`}
       >
         {(name.trim().charAt(0) || "?").toUpperCase()}
       </div>
@@ -36,7 +36,7 @@ export default function ItemImage({
       alt={name}
       loading="lazy"
       onError={() => setFailed(true)}
-      className={`shrink-0 bg-stone-100 object-cover ${className}`}
+      className={`shrink-0 bg-skeleton object-cover ${className}`}
     />
   );
 }

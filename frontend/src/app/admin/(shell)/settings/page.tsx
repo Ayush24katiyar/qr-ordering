@@ -101,71 +101,75 @@ export default function AdminSettingsPage() {
       ) : null}
 
       <form onSubmit={save} className={`${cardCls} max-w-3xl space-y-5 p-4 sm:p-5`} noValidate>
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="sm:col-span-2">
-            <label htmlFor="set-name" className={labelCls}>
-              Restaurant name
-            </label>
-            <input
-              id="set-name"
-              type="text"
-              className={inputCls}
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              disabled={!canEdit || saving}
-              required
-            />
-          </div>
-          <div>
-            <label htmlFor="set-phone" className={labelCls}>
-              Phone
-            </label>
-            <input
-              id="set-phone"
-              type="tel"
-              className={inputCls}
-              value={phone}
-              onChange={(event) => setPhone(event.target.value)}
-              placeholder="e.g. 022 1234 5678"
-              disabled={!canEdit || saving}
-            />
-          </div>
-          <div>
-            <label htmlFor="set-gstin" className={labelCls}>
-              GSTIN
-            </label>
-            <input
-              id="set-gstin"
-              type="text"
-              className={`${inputCls} uppercase`}
-              value={gstin}
-              onChange={(event) => setGstin(event.target.value)}
-              placeholder="15-character GSTIN"
-              maxLength={15}
-              disabled={!canEdit || saving}
-            />
-          </div>
-          <div className="sm:col-span-2">
-            <label htmlFor="set-address" className={labelCls}>
-              Address
-            </label>
-            <textarea
-              id="set-address"
-              rows={2}
-              className={inputCls}
-              value={address}
-              onChange={(event) => setAddress(event.target.value)}
-              placeholder="Shown to guests on the menu and bill"
-              disabled={!canEdit || saving}
-            />
+        <section className="space-y-4">
+          <h2 className="font-display text-[18px] font-semibold text-ink">Restaurant profile</h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <label htmlFor="set-name" className={labelCls}>
+                Restaurant name
+              </label>
+              <input
+                id="set-name"
+                type="text"
+                className={inputCls}
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                disabled={!canEdit || saving}
+                required
+              />
+            </div>
+            <div>
+              <label htmlFor="set-phone" className={labelCls}>
+                Phone
+              </label>
+              <input
+                id="set-phone"
+                type="tel"
+                className={inputCls}
+                value={phone}
+                onChange={(event) => setPhone(event.target.value)}
+                placeholder="e.g. 022 1234 5678"
+                disabled={!canEdit || saving}
+              />
+            </div>
+            <div>
+              <label htmlFor="set-gstin" className={labelCls}>
+                GSTIN
+              </label>
+              <input
+                id="set-gstin"
+                type="text"
+                className={`${inputCls} uppercase`}
+                value={gstin}
+                onChange={(event) => setGstin(event.target.value)}
+                placeholder="15-character GSTIN"
+                maxLength={15}
+                disabled={!canEdit || saving}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label htmlFor="set-address" className={labelCls}>
+                Address
+              </label>
+              <textarea
+                id="set-address"
+                rows={2}
+                className={inputCls}
+                value={address}
+                onChange={(event) => setAddress(event.target.value)}
+                placeholder="Shown to guests on the menu and bill"
+                disabled={!canEdit || saving}
+              />
+            </div>
           </div>
         </section>
 
-        <section className="space-y-4 border-t border-stone-200 pt-4">
+        <section className="space-y-4 border-t border-line pt-5">
+          <h2 className="font-display text-[18px] font-semibold text-ink">GST and tax display</h2>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-sm font-semibold text-stone-900">Menu prices include GST</p>
-              <p className="mt-0.5 text-xs text-stone-500">
+              <p className="text-sm font-medium text-ink">Menu prices include GST</p>
+              <p className="mt-0.5 text-xs text-muted">
                 On: tax is worked out from the listed price. Off: GST is added on top at checkout.
               </p>
             </div>
@@ -195,7 +199,7 @@ export default function AdminSettingsPage() {
                   </option>
                 ))}
               </select>
-              <p className="mt-1 text-xs text-stone-500">
+              <p className="mt-1 text-xs text-muted">
                 Applied to items without their own override. Confirm your rate with your CA.
               </p>
             </div>
@@ -216,21 +220,24 @@ export default function AdminSettingsPage() {
               <datalist id="tz-options">
                 <option value="Asia/Kolkata" />
               </datalist>
-              <p className="mt-1 text-xs text-stone-500">
+              <p className="mt-1 text-xs text-muted">
                 Business day, reports and offer time windows use this timezone.
               </p>
             </div>
           </div>
         </section>
 
-        <section className="border-t border-stone-200 pt-4">
-          <p className="text-sm text-stone-600">
-            Menu link slug: <code className="rounded bg-stone-100 px-1.5 py-0.5 text-stone-800">{restaurant.slug}</code>
+        <section className="border-t border-line pt-5">
+          <p className="text-sm text-muted">
+            Menu link slug:{" "}
+            <code className="rounded-md border border-line bg-canvas px-1.5 py-0.5 font-mono text-[12px] text-ink">
+              {restaurant.slug}
+            </code>
           </p>
         </section>
 
         {canEdit ? (
-          <div className="flex items-center gap-2 border-t border-stone-200 pt-4">
+          <div className="flex items-center gap-2 border-t border-line pt-5">
             <Button type="submit" loading={saving}>
               Save settings
             </Button>

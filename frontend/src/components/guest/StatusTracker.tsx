@@ -49,6 +49,7 @@ export default function StatusTracker({
       {STEPS.map((step, index) => {
         const done = isDone(step.key, index);
         const current = inProgress && done && index === doneCount - 1;
+        const pending = !done && !isCancelled;
         return (
           <li
             key={step.key}
@@ -59,21 +60,35 @@ export default function StatusTracker({
               <span
                 aria-hidden="true"
                 className={cx(
-                  "absolute right-1/2 top-[10px] z-0 h-0.5 w-full -translate-y-1/2",
-                  done ? "bg-orange-500" : "bg-stone-200",
+                  "absolute right-1/2 z-0 h-0.5 w-full -translate-y-1/2",
+                  compact ? "top-[10px]" : "top-3",
+                  done ? "bg-forest" : "bg-line",
                 )}
               />
             ) : null}
             <span
               className={cx(
-                "relative z-10 flex items-center justify-center rounded-full border-2 font-bold",
-                compact ? "h-5 w-5 text-[10px]" : "h-6 w-6 text-xs",
-                done ? "border-orange-600 bg-orange-600 text-white" : "border-stone-300 bg-white text-stone-400",
-                current ? "ring-4 ring-orange-100" : "",
+                "relative z-10 flex items-center justify-center rounded-full border-2 font-medium",
+                compact ? "h-5 w-5 text-[10px]" : "h-6 w-6 text-[11px]",
+                done
+                  ? "border-forest bg-forest text-white"
+                  : current
+                    ? "border-accent bg-surface text-accent"
+                    : !pending
+                      ? "border-danger/30 bg-danger-soft text-danger"
+                      : "border-line bg-surface text-muted",
+                current ? "animate-pulse motion-reduce:animate-none" : "",
               )}
             >
               {done ? (
-                <svg viewBox="0 0 16 16" className={compact ? "h-2.5 w-2.5" : "h-3 w-3"} fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                <svg
+                  viewBox="0 0 16 16"
+                  className={compact ? "h-2.5 w-2.5" : "h-3 w-3"}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  aria-hidden="true"
+                >
                   <path d="M3.5 8.5l3 3 6-7" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               ) : (
@@ -84,8 +99,7 @@ export default function StatusTracker({
               className={cx(
                 "mt-1 leading-tight",
                 compact ? "text-[10px]" : "text-[11px]",
-                done ? "font-semibold text-stone-800" : "text-stone-400",
-                current ? "text-orange-700" : "",
+                current ? "font-medium text-ink" : done ? "text-ink/70" : !pending ? "text-danger" : "text-muted",
               )}
             >
               {step.label}

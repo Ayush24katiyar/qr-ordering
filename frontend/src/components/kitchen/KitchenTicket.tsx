@@ -19,15 +19,15 @@ export function nextKitchenAction(status: OrderStatus): KitchenAction | null {
 const ACTION_BUTTON: Record<KitchenAction, { label: string; className: string }> = {
   preparing: {
     label: "Start preparing",
-    className: "bg-sky-400 text-black hover:bg-sky-300",
+    className: "bg-ember text-night hover:bg-ember/90",
   },
   ready: {
     label: "Mark ready",
-    className: "bg-emerald-400 text-black hover:bg-emerald-300",
+    className: "bg-mint-bright text-night hover:bg-mint-bright/90",
   },
   served: {
     label: "Served",
-    className: "bg-white text-black hover:bg-stone-200",
+    className: "border border-night-line bg-night text-night-ink hover:bg-night-line",
   },
 };
 
@@ -54,16 +54,16 @@ export default function KitchenTicket({
   const seconds = now > 0 && Number.isFinite(placedMs) ? Math.max(0, Math.floor((now - placedMs) / 1000)) : 0;
   const timerCls =
     seconds >= 600
-      ? "bg-red-500 text-white"
+      ? "bg-red-bright text-night"
       : seconds >= 300
-        ? "bg-amber-400 text-black"
-        : "bg-stone-800 text-stone-100";
+        ? "bg-ember text-night"
+        : "border border-night-line bg-night text-night-ink";
 
   const action = nextKitchenAction(order.status);
   const actionInfo =
     action === "preparing"
       ? order.status === "placed"
-        ? { label: "Start", className: "bg-amber-400 text-black hover:bg-amber-300" }
+        ? { label: "Start", className: "bg-ember text-night hover:bg-ember/90" }
         : ACTION_BUTTON.preparing
       : action
         ? ACTION_BUTTON[action]
@@ -75,29 +75,36 @@ export default function KitchenTicket({
     <article
       onClick={onAcknowledge}
       className={cx(
-        "flex flex-col rounded-2xl border-2 bg-stone-900 p-4",
-        isNew ? "border-amber-400 shadow-[0_0_0_4px_rgba(251,191,36,0.25)]" : "border-stone-700",
+        "relative flex flex-col overflow-hidden rounded-card border bg-night-2 p-4 pl-5 transition-colors",
+        isNew ? "border-ember ring-2 ring-ember/20" : "border-night-line",
       )}
     >
+      <span
+        aria-hidden="true"
+        className={cx(
+          "absolute inset-y-0 left-0 w-1",
+          order.status === "ready" ? "bg-mint-bright" : isNew || order.status === "preparing" ? "bg-ember" : "bg-night-line",
+        )}
+      />
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="break-words text-4xl font-black leading-none tracking-tight text-white sm:text-5xl">
+            <h3 className="break-words font-display text-[36px] font-semibold leading-none tracking-[-0.01em] text-night-ink sm:text-[40px]">
               {order.table_name}
             </h3>
             {isNew ? (
-              <span className="animate-pulse rounded bg-amber-400 px-2 py-0.5 text-xs font-black uppercase tracking-wider text-black">
+              <span className="rounded-full bg-ember px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-night">
                 New
               </span>
             ) : null}
           </div>
-          <p className="mt-2 text-base font-bold text-stone-200">
+          <p className="mt-2 font-mono text-[12.5px] text-night-muted">
             #{order.order_number}
-            {guest ? <span className="font-semibold text-stone-400"> · {guest}</span> : null}
+            {guest ? <span className="text-night-muted/80"> · {guest}</span> : null}
           </p>
         </div>
         <div
-          className={cx("shrink-0 rounded-lg px-3 py-1.5 font-mono text-2xl font-black tabular-nums", timerCls)}
+          className={cx("shrink-0 rounded-field px-3 py-1.5 font-mono text-[18px] font-medium tabular-nums", timerCls)}
           aria-label={`Waiting ${formatElapsed(seconds)}`}
         >
           {now > 0 ? formatElapsed(seconds) : "--:--"}
@@ -105,12 +112,14 @@ export default function KitchenTicket({
       </div>
 
       {order.status === "placed" ? (
-        <p className="mt-2 text-xs font-black uppercase tracking-widest text-amber-300">New order · not started</p>
+        <p className="mt-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-ember">New order · not started</p>
       ) : order.status === "accepted" ? (
-        <p className="mt-2 text-xs font-black uppercase tracking-widest text-sky-300">Accepted · not started</p>
+        <p className="mt-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-night-muted">
+          Accepted · not started
+        </p>
       ) : null}
 
-      <ul className="mt-3 flex-1 space-y-2 border-t border-stone-800 pt-3">
+      <ul className="mt-3 flex-1 space-y-3 border-t border-night-line pt-3">
         {order.items.map((item) => {
           const busy = isItemBusy(item.id);
           return (
@@ -126,10 +135,10 @@ export default function KitchenTicket({
                   onToggleItem(item);
                 }}
                 className={cx(
-                  "mt-0.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 transition-colors disabled:opacity-60",
+                  "mt-0.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-field border-2 transition-colors disabled:opacity-60",
                   item.is_ready
-                    ? "border-emerald-300 bg-emerald-400 text-black"
-                    : "border-stone-500 bg-stone-800 text-transparent hover:border-stone-300",
+                    ? "border-mint-bright bg-mint-bright text-night"
+                    : "border-night-line bg-night text-transparent hover:border-night-muted",
                 )}
               >
                 <svg viewBox="0 0 20 20" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
@@ -139,19 +148,19 @@ export default function KitchenTicket({
               <div className="min-w-0 flex-1">
                 <p
                   className={cx(
-                    "text-xl font-bold leading-tight",
-                    item.is_ready ? "text-stone-400 line-through" : "text-white",
+                    "text-[20px] font-medium leading-tight",
+                    item.is_ready ? "text-night-muted line-through" : "text-night-ink",
                   )}
                 >
                   <span className="tabular-nums">{item.quantity} ×</span> {item.name}
                 </p>
                 {item.options.length > 0 ? (
-                  <p className="mt-0.5 text-base font-black leading-snug text-amber-300">
+                  <p className="mt-0.5 text-[15px] font-medium leading-snug text-ember">
                     + {item.options.map((option) => option.name).join(", ")}
                   </p>
                 ) : null}
                 {item.notes ? (
-                  <p className="mt-0.5 text-base font-black leading-snug text-amber-100">Note: {item.notes}</p>
+                  <p className="mt-0.5 text-[15px] font-medium leading-snug text-night-ink/85">Note: {item.notes}</p>
                 ) : null}
               </div>
             </li>
@@ -168,7 +177,7 @@ export default function KitchenTicket({
             onAdvance();
           }}
           className={cx(
-            "mt-4 flex min-h-16 w-full items-center justify-center rounded-xl px-4 text-xl font-black uppercase tracking-wide transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+            "mt-4 flex min-h-16 w-full items-center justify-center rounded-field px-4 text-[17px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60",
             actionInfo.className,
           )}
         >

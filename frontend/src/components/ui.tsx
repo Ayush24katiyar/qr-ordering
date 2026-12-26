@@ -12,11 +12,11 @@ export function cx(...parts: Array<string | false | null | undefined>): string {
 }
 
 export const inputCls =
-  "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/30 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-500";
+  "min-h-11 w-full rounded-field border border-line bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted";
 
-export const labelCls = "mb-1 block text-sm font-medium text-stone-700";
+export const labelCls = "mb-1.5 block text-[13px] font-medium text-ink/80";
 
-export const cardCls = "rounded-xl border border-stone-200 bg-white";
+export const cardCls = "rounded-card border border-line bg-surface";
 
 // ---------- Spinner ----------
 
@@ -31,8 +31,8 @@ export function Spinner({ className = "h-4 w-4" }: { className?: string }) {
 
 export function FullPageLoader({ label = "Loading..." }: { label?: string }) {
   return (
-    <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-stone-500" role="status">
-      <Spinner className="h-6 w-6 text-orange-600" />
+    <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-muted" role="status">
+      <Spinner className="h-6 w-6 text-accent" />
       <p className="text-sm">{label}</p>
     </div>
   );
@@ -44,17 +44,17 @@ type ButtonVariant = "primary" | "secondary" | "danger" | "success" | "ghost";
 type ButtonSize = "sm" | "md" | "lg";
 
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: "bg-orange-600 text-white hover:bg-orange-700 disabled:bg-orange-300",
+  primary: "bg-ink text-canvas hover:bg-ink/90 disabled:bg-line disabled:text-muted",
   secondary:
-    "border border-stone-300 bg-white text-stone-800 hover:bg-stone-50 disabled:bg-stone-100 disabled:text-stone-400",
-  danger: "bg-red-600 text-white hover:bg-red-700 disabled:bg-red-300",
-  success: "bg-emerald-600 text-white hover:bg-emerald-700 disabled:bg-emerald-300",
-  ghost: "text-stone-700 hover:bg-stone-100 disabled:text-stone-400",
+    "border border-line bg-surface text-ink hover:bg-canvas disabled:bg-canvas disabled:text-muted/70",
+  danger: "bg-danger text-white hover:bg-danger/90 disabled:bg-danger/30",
+  success: "bg-forest text-white hover:bg-forest/90 disabled:bg-forest/30",
+  ghost: "text-muted hover:bg-ink/5 hover:text-ink disabled:text-muted/50",
 };
 
 const buttonSizes: Record<ButtonSize, string> = {
-  sm: "h-9 px-3 text-sm",
-  md: "h-10 px-4 text-sm",
+  sm: "h-9 px-3 text-[13px]",
+  md: "h-11 px-4 text-sm",
   lg: "h-12 px-5 text-base",
 };
 
@@ -79,7 +79,7 @@ export function Button({
       type={type}
       disabled={disabled || loading}
       className={cx(
-        "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg font-semibold transition-colors disabled:cursor-not-allowed",
+        "inline-flex shrink-0 items-center justify-center gap-2 rounded-field font-medium transition-[transform,background-color,color,border-color] active:scale-[0.98] motion-reduce:active:scale-100 disabled:cursor-not-allowed",
         buttonVariants[variant],
         buttonSizes[size],
         className,
@@ -164,10 +164,10 @@ export function CopyButton({
 type NoticeKind = "error" | "success" | "info" | "warning";
 
 const noticeKinds: Record<NoticeKind, string> = {
-  error: "border-red-200 bg-red-50 text-red-800",
-  success: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  info: "border-sky-200 bg-sky-50 text-sky-800",
-  warning: "border-amber-200 bg-amber-50 text-amber-900",
+  error: "border-danger/25 bg-danger-soft text-danger",
+  success: "border-forest/20 bg-mint text-forest",
+  info: "border-line bg-canvas text-ink",
+  warning: "border-[#E9C46A]/50 bg-warn-soft text-warn",
 };
 
 export function Notice({
@@ -184,7 +184,7 @@ export function Notice({
   return (
     <div
       role={kind === "error" ? "alert" : "status"}
-      className={cx("flex items-start justify-between gap-3 rounded-lg border px-3 py-2 text-sm", noticeKinds[kind], className)}
+      className={cx("flex items-start justify-between gap-3 rounded-field border px-3.5 py-2.5 text-sm", noticeKinds[kind], className)}
     >
       <div className="min-w-0 break-words">{children}</div>
       {onClose ? (
@@ -192,7 +192,7 @@ export function Notice({
           type="button"
           onClick={onClose}
           aria-label="Dismiss"
-          className="-mr-1 -mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-current/70 hover:bg-black/5"
+          className="-my-1 -mr-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-current/70 hover:bg-black/5"
         >
           <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" />
@@ -252,22 +252,22 @@ export function Modal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="absolute inset-0 bg-stone-900/50" onClick={onClose} aria-hidden="true" />
+      <div className="absolute inset-0 bg-ink/40 backdrop-blur-[2px]" onClick={onClose} aria-hidden="true" />
       <div
         ref={panelRef}
         tabIndex={-1}
         className={cx(
-          "relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-xl outline-none sm:rounded-2xl",
+          "relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-sheet bg-surface shadow-float outline-none sm:rounded-sheet",
           modalSizes[size],
         )}
       >
-        <div className="flex items-center justify-between gap-3 border-b border-stone-200 px-4 py-3">
-          <h2 className="min-w-0 truncate text-base font-semibold text-stone-900">{title}</h2>
+        <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+          <h2 className="min-w-0 truncate text-base font-semibold text-ink">{title}</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-field text-muted hover:bg-canvas"
           >
             <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" />
@@ -275,7 +275,7 @@ export function Modal({
           </button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">{children}</div>
-        {footer ? <div className="border-t border-stone-200 bg-stone-50 px-4 py-3">{footer}</div> : null}
+        {footer ? <div className="border-t border-line bg-canvas px-4 py-3">{footer}</div> : null}
       </div>
     </div>
   );
@@ -304,12 +304,12 @@ export function Switch({
       onClick={() => onChange(!checked)}
       className={cx(
         "relative inline-flex h-7 w-12 shrink-0 items-center rounded-full p-1 transition-colors after:absolute after:-inset-2 after:content-[''] disabled:cursor-not-allowed disabled:opacity-50",
-        checked ? "bg-emerald-600" : "bg-stone-300",
+        checked ? "bg-forest" : "bg-line/80",
       )}
     >
       <span
         className={cx(
-          "pointer-events-none block h-5 w-5 rounded-full bg-white shadow transition-transform",
+          "pointer-events-none block h-5 w-5 rounded-full bg-white shadow-sm transition-transform",
           checked ? "translate-x-5" : "translate-x-0",
         )}
       />
@@ -329,34 +329,48 @@ export function VegMark({ isVeg, size = "md" }: { isVeg: boolean; size?: "sm" | 
       title={isVeg ? "Veg" : "Non-veg"}
       className={cx(
         "inline-flex shrink-0 items-center justify-center border-2 bg-white",
-        isVeg ? "border-emerald-600" : "border-red-600",
+        isVeg ? "border-[#1A7F37]" : "border-[#C0392B]",
         box,
       )}
     >
-      <span className={cx("rounded-full", isVeg ? "bg-emerald-600" : "bg-red-600", dot)} />
+      <span className={cx("rounded-full", isVeg ? "bg-[#1A7F37]" : "bg-[#C0392B]", dot)} />
     </span>
   );
 }
 
 const statusStyles: Record<OrderStatus, string> = {
-  placed: "bg-amber-100 text-amber-800",
-  accepted: "bg-sky-100 text-sky-800",
-  preparing: "bg-orange-100 text-orange-800",
-  ready: "bg-emerald-100 text-emerald-800",
-  served: "bg-indigo-100 text-indigo-800",
-  closed: "bg-stone-200 text-stone-700",
-  cancelled: "bg-red-100 text-red-700",
+  placed: "bg-warn-soft text-warn",
+  accepted: "bg-tint text-accent",
+  preparing: "bg-tint text-accent",
+  ready: "bg-mint text-forest",
+  served: "bg-mint text-forest",
+  closed: "bg-canvas text-muted",
+  cancelled: "bg-danger-soft text-danger",
+};
+
+const statusPulse: Record<OrderStatus, boolean> = {
+  placed: true,
+  accepted: true,
+  preparing: true,
+  ready: false,
+  served: false,
+  closed: false,
+  cancelled: false,
 };
 
 export function OrderStatusBadge({ status, className }: { status: OrderStatus; className?: string }) {
   return (
     <span
       className={cx(
-        "inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-semibold",
-        statusStyles[status] ?? "bg-stone-100 text-stone-700",
+        "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium",
+        statusStyles[status] ?? "bg-canvas text-muted",
         className,
       )}
     >
+      <span
+        aria-hidden="true"
+        className={cx("h-1.5 w-1.5 shrink-0 rounded-full bg-current", statusPulse[status] && "animate-pulse")}
+      />
       {ORDER_STATUS_LABEL[status] ?? status}
     </span>
   );
@@ -367,8 +381,8 @@ export function PaymentStatusBadge({ status }: { status: string }) {
   return (
     <span
       className={cx(
-        "inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-semibold capitalize",
-        paid ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800",
+        "inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-[11px] font-medium capitalize",
+        paid ? "bg-mint text-forest" : "bg-warn-soft text-warn",
       )}
     >
       {status.replace(/_/g, " ")}
@@ -390,8 +404,10 @@ export function PageHeader({
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="text-xl font-bold text-stone-900">{title}</h1>
-        {subtitle ? <p className="mt-0.5 text-sm text-stone-500">{subtitle}</p> : null}
+        <h1 className="font-display text-[26px] leading-[1.15] font-semibold tracking-[-0.01em] text-ink sm:text-[28px]">
+          {title}
+        </h1>
+        {subtitle ? <p className="mt-1 text-sm text-muted">{subtitle}</p> : null}
       </div>
       {children ? <div className="flex flex-wrap items-center gap-2">{children}</div> : null}
     </div>
@@ -400,7 +416,7 @@ export function PageHeader({
 
 export function EmptyState({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cx("rounded-xl border border-dashed border-stone-300 bg-stone-50 px-4 py-6 text-center text-sm text-stone-500", className)}>
+    <div className={cx("rounded-card border border-dashed border-line bg-canvas/60 px-4 py-8 text-center text-sm text-muted", className)}>
       {children}
     </div>
   );
@@ -408,9 +424,9 @@ export function EmptyState({ children, className }: { children: ReactNode; class
 
 export function OwnerOnlyNotice({ section }: { section: string }) {
   return (
-    <div className="mx-auto max-w-lg rounded-xl border border-stone-200 bg-white p-6 text-center">
-      <h1 className="text-lg font-semibold text-stone-900">{section}</h1>
-      <p className="mt-2 text-sm text-stone-600">
+    <div className="mx-auto max-w-lg rounded-card border border-line bg-surface p-6 text-center">
+      <h1 className="font-display text-xl font-semibold text-ink">{section}</h1>
+      <p className="mt-2 text-sm text-muted">
         Only the restaurant owner can manage this section. Ask the owner to make changes.
       </p>
     </div>
@@ -441,39 +457,39 @@ export function TotalsBreakdown({
   return (
     <dl className="space-y-1.5 text-sm">
       <div className={rowCls}>
-        <dt className="text-stone-600">Item total</dt>
-        <dd className="tabular-nums text-stone-900">{formatPaise(totals.subtotal_paise)}</dd>
+        <dt className="text-muted">Item total</dt>
+        <dd className="tabular-nums text-ink">{formatPaise(totals.subtotal_paise)}</dd>
       </div>
       {discounts
         .filter((d) => d.paise > 0)
         .map((d) => (
           <div key={d.label} className={rowCls}>
-            <dt className="min-w-0 break-words text-emerald-700">{d.label}</dt>
-            <dd className="shrink-0 tabular-nums text-emerald-700">- {formatPaise(d.paise)}</dd>
+            <dt className="min-w-0 break-words text-forest">{d.label}</dt>
+            <dd className="shrink-0 tabular-nums text-forest">- {formatPaise(d.paise)}</dd>
           </div>
         ))}
       <div className={rowCls}>
-        <dt className="text-stone-600">Taxable value</dt>
-        <dd className="tabular-nums text-stone-900">{formatPaise(totals.taxable_paise)}</dd>
+        <dt className="text-muted">Taxable value</dt>
+        <dd className="tabular-nums text-ink">{formatPaise(totals.taxable_paise)}</dd>
       </div>
       <div className={rowCls}>
-        <dt className="text-stone-600">CGST</dt>
-        <dd className="tabular-nums text-stone-900">{formatPaise(totals.cgst_paise)}</dd>
+        <dt className="text-muted">CGST</dt>
+        <dd className="tabular-nums text-ink">{formatPaise(totals.cgst_paise)}</dd>
       </div>
       <div className={rowCls}>
-        <dt className="text-stone-600">SGST</dt>
-        <dd className="tabular-nums text-stone-900">{formatPaise(totals.sgst_paise)}</dd>
+        <dt className="text-muted">SGST</dt>
+        <dd className="tabular-nums text-ink">{formatPaise(totals.sgst_paise)}</dd>
       </div>
       {totals.round_off_paise !== 0 ? (
         <div className={rowCls}>
-          <dt className="text-stone-600">Round off</dt>
-          <dd className="tabular-nums text-stone-900">
+          <dt className="text-muted">Round off</dt>
+          <dd className="tabular-nums text-ink">
             {totals.round_off_paise > 0 ? "+ " : "- "}
             {formatPaise(Math.abs(totals.round_off_paise))}
           </dd>
         </div>
       ) : null}
-      <div className="flex items-baseline justify-between gap-3 border-t border-stone-200 pt-2 text-base font-bold text-stone-900">
+      <div className="flex items-baseline justify-between gap-3 border-t border-line pt-2.5 text-base font-semibold text-ink">
         <dt>{totalLabel}</dt>
         <dd className="tabular-nums">{formatPaise(totals.total_paise)}</dd>
       </div>

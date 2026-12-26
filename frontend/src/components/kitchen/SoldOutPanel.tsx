@@ -129,12 +129,12 @@ export default function SoldOutPanel({
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Menu availability">
-      <div className="absolute inset-0 bg-black/70" onClick={onClose} aria-hidden="true" />
-      <aside className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-stone-700 bg-stone-900 text-stone-100 shadow-2xl">
-        <div className="flex items-center justify-between gap-3 border-b border-stone-700 px-4 py-3">
+      <div className="absolute inset-0 bg-night/80" onClick={onClose} aria-hidden="true" />
+      <aside className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-night-line bg-night text-night-ink">
+        <div className="flex items-center justify-between gap-3 border-b border-night-line px-4 py-3">
           <div className="min-w-0">
-            <h2 className="text-lg font-black text-white">Menu availability</h2>
-            <p className="text-xs font-semibold text-stone-400">
+            <h2 className="font-display text-[20px] font-semibold text-night-ink">Menu availability</h2>
+            <p className="mt-0.5 text-[12px] text-night-muted">
               {items ? `${soldOutCount} sold out · ${items.length} items` : "Tap an item to mark it sold out or available."}
             </p>
           </div>
@@ -142,13 +142,13 @@ export default function SoldOutPanel({
             type="button"
             onClick={onClose}
             aria-label="Close sold-out panel"
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-stone-600 bg-stone-800 text-2xl font-bold text-white hover:bg-stone-700"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-2xl text-night-muted hover:bg-night-2 hover:text-night-ink"
           >
             ×
           </button>
         </div>
 
-        <div className="border-b border-stone-800 px-4 py-3">
+        <div className="border-b border-night-line px-4 py-3">
           <label htmlFor="soldout-search" className="sr-only">
             Search menu items
           </label>
@@ -158,40 +158,43 @@ export default function SoldOutPanel({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search items or category"
-            className="h-12 w-full rounded-xl border border-stone-600 bg-stone-800 px-3 text-base text-white placeholder:text-stone-500 focus:border-amber-400 focus:outline-none"
+            className="min-h-11 w-full rounded-field border border-night-line bg-night-2 px-3.5 text-[14px] text-night-ink placeholder:text-night-muted/60 focus:border-ember focus:outline-none focus:ring-2 focus:ring-ember/20"
           />
         </div>
 
         {actionError ? (
-          <div role="alert" className="border-b border-red-500/40 bg-red-950/60 px-4 py-2.5 text-sm font-semibold text-red-100">
+          <div
+            role="alert"
+            className="border-b border-red-bright/40 bg-red-bright/10 px-4 py-2.5 text-[13px] font-medium text-red-bright"
+          >
             {actionError}
           </div>
         ) : null}
 
         <div className="min-h-0 flex-1 overflow-y-auto">
           {loading && !items ? (
-            <p className="px-4 py-10 text-center text-sm text-stone-400">Loading menu...</p>
+            <p className="px-4 py-10 text-center text-[13px] text-night-muted">Loading menu...</p>
           ) : error && !items ? (
             <div className="space-y-3 px-4 py-8 text-center">
-              <p className="text-sm font-semibold text-red-200">{error}</p>
+              <p className="text-[13px] font-medium text-red-bright">{error}</p>
               <button
                 type="button"
                 onClick={() => void load()}
-                className="min-h-12 rounded-xl bg-white px-5 text-base font-black text-black hover:bg-stone-200"
+                className="min-h-12 rounded-field bg-ember px-5 text-[14px] font-medium text-night hover:bg-ember/90"
               >
                 Retry
               </button>
             </div>
           ) : items && items.length === 0 ? (
-            <p className="px-4 py-10 text-center text-sm text-stone-400">No menu items found.</p>
+            <p className="px-4 py-10 text-center text-[13px] text-night-muted">No menu items found.</p>
           ) : groups.length === 0 ? (
-            <p className="px-4 py-10 text-center text-sm text-stone-400">
+            <p className="px-4 py-10 text-center text-[13px] text-night-muted">
               No items match &quot;{query.trim()}&quot;.
             </p>
           ) : (
             groups.map((group) => (
               <section key={group.category}>
-                <h3 className="sticky top-0 z-10 border-b border-stone-800 bg-stone-950 px-4 py-2 text-xs font-black uppercase tracking-widest text-stone-400">
+                <h3 className="sticky top-0 z-10 border-b border-night-line bg-night px-4 py-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-night-muted">
                   {group.category}
                 </h3>
                 <ul>
@@ -206,26 +209,42 @@ export default function SoldOutPanel({
                           aria-label={`${item.name}: ${item.is_available ? "available" : "sold out"}`}
                           disabled={isBusy}
                           onClick={() => void toggle(item)}
-                          className="flex min-h-16 w-full items-center justify-between gap-3 border-b border-stone-800 px-4 py-2.5 text-left hover:bg-stone-800/60 disabled:opacity-60"
+                          className="flex min-h-16 w-full items-center justify-between gap-3 border-b border-night-line/70 px-4 py-3 text-left hover:bg-night-2/60 disabled:opacity-60"
                         >
                           <span className="min-w-0">
                             <span
                               className={cx(
-                                "block truncate text-base font-bold",
-                                item.is_available ? "text-white" : "text-stone-400 line-through",
+                                "block truncate text-[14px] font-medium",
+                                item.is_available ? "text-night-ink" : "text-night-muted line-through",
                               )}
                             >
                               {item.name}
                             </span>
-                            <span className="block text-xs text-stone-500">{item.category_name}</span>
+                            <span className="block text-[12px] text-night-muted">{item.category_name}</span>
                           </span>
-                          <span
-                            className={cx(
-                              "shrink-0 rounded-lg px-3 py-2 text-xs font-black uppercase tracking-wide",
-                              item.is_available ? "bg-emerald-400 text-black" : "bg-red-500 text-white",
-                            )}
-                          >
-                            {isBusy ? "..." : item.is_available ? "Available" : "Sold out"}
+                          <span className="flex shrink-0 items-center gap-2">
+                            <span
+                              className={cx(
+                                "text-[11px] font-medium",
+                                item.is_available ? "text-night-muted" : "text-red-bright",
+                              )}
+                            >
+                              {isBusy ? "..." : item.is_available ? "Available" : "Sold out"}
+                            </span>
+                            <span
+                              aria-hidden="true"
+                              className={cx(
+                                "relative inline-flex h-7 w-12 shrink-0 items-center rounded-full p-1 transition-colors",
+                                item.is_available ? "bg-mint-bright" : "bg-night-line",
+                              )}
+                            >
+                              <span
+                                className={cx(
+                                  "h-5 w-5 rounded-full transition-colors",
+                                  item.is_available ? "translate-x-5 bg-night" : "translate-x-0 bg-night-ink/70",
+                                )}
+                              />
+                            </span>
                           </span>
                         </button>
                       </li>
@@ -237,7 +256,7 @@ export default function SoldOutPanel({
           )}
         </div>
 
-        <div className="border-t border-stone-700 px-4 py-3 text-xs text-stone-400">
+        <div className="border-t border-night-line px-4 py-3 text-[11.5px] text-night-muted">
           Sold-out items show as &quot;Sold out&quot; on the guest menu right away.
         </div>
       </aside>

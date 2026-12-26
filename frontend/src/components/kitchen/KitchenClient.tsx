@@ -11,7 +11,7 @@ import KitchenBoard from "./KitchenBoard";
 type BootState = "loading" | "pair" | "board" | "error";
 
 const kitchenInputCls =
-  "w-full rounded-xl border border-stone-600 bg-stone-950 px-3 text-white placeholder:text-stone-600 focus:border-amber-400 focus:outline-none disabled:opacity-60";
+  "min-h-12 w-full rounded-field border border-night-line bg-night px-3.5 text-night-ink placeholder:text-night-muted/60 focus:border-ember focus:outline-none focus:ring-2 focus:ring-ember/20 disabled:opacity-60";
 
 export default function KitchenClient() {
   const [boot, setBoot] = useState<BootState>("loading");
@@ -90,33 +90,35 @@ export default function KitchenClient() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-stone-950 px-4 py-10 text-stone-100">
-      <div className="w-full max-w-md">
+    <div className="min-h-dvh bg-night text-night-ink">
+      <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-5 py-10">
         <div className="mb-5 text-center">
-          <p className="text-xs font-black uppercase tracking-[0.25em] text-amber-400">Kitchen display</p>
-          <h1 className="mt-1 text-3xl font-black tracking-tight text-white">Pair this screen</h1>
-          <p className="mt-2 text-sm text-stone-400">
+          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-ember">Kitchen display</p>
+          <h1 className="mt-2 font-display text-[34px] leading-[1.05] font-semibold tracking-[-0.01em] text-night-ink">
+            Pair this screen
+          </h1>
+          <p className="mt-2 text-[13.5px] leading-relaxed text-night-muted">
             Enter the one-time code from the owner panel (Kitchen devices).
           </p>
         </div>
 
-        <div className="rounded-2xl border border-stone-700 bg-stone-900 p-5 sm:p-6">
+        <div className="rounded-sheet border border-night-line bg-night-2 p-5 sm:p-6">
           {boot === "loading" ? (
             <div className="flex flex-col items-center gap-3 py-8 text-center">
               <span
                 aria-hidden="true"
-                className="h-7 w-7 animate-spin rounded-full border-4 border-stone-700 border-t-amber-400"
+                className="h-7 w-7 animate-spin rounded-full border-2 border-night-line border-t-ember"
               />
-              <p className="text-sm text-stone-400">Checking this device...</p>
+              <p className="text-[13.5px] text-night-muted">Checking this device...</p>
             </div>
           ) : boot === "error" ? (
             <div className="space-y-3 text-center">
-              <p className="text-base font-bold text-red-200">Could not reach the server</p>
-              <p className="text-sm text-stone-400">{bootError}</p>
+              <p className="text-[16px] font-medium text-night-ink">Could not reach the server</p>
+              <p className="text-[13.5px] text-night-muted">{bootError}</p>
               <button
                 type="button"
                 onClick={() => void bootCheck()}
-                className="min-h-12 w-full rounded-xl bg-white px-4 text-base font-black text-black hover:bg-stone-200"
+                className="flex min-h-12 w-full items-center justify-center rounded-field bg-ember px-4 text-[15px] font-medium text-night hover:bg-ember/90"
               >
                 Retry
               </button>
@@ -126,7 +128,7 @@ export default function KitchenClient() {
               {pairNotice ? (
                 <div
                   role="status"
-                  className="rounded-xl border border-amber-400/50 bg-amber-400/10 px-3 py-2.5 text-sm font-semibold text-amber-200"
+                  className="rounded-field border border-ember/40 bg-ember/10 px-3 py-2.5 text-[13px] font-medium text-ember"
                 >
                   {pairNotice}
                 </div>
@@ -134,13 +136,13 @@ export default function KitchenClient() {
               {pairError ? (
                 <div
                   role="alert"
-                  className="rounded-xl border border-red-400/50 bg-red-500/10 px-3 py-2.5 text-sm font-semibold text-red-200"
+                  className="rounded-field border border-red-bright/40 bg-red-bright/10 px-3 py-2.5 text-[13px] font-medium text-red-bright"
                 >
                   {pairError}
                 </div>
               ) : null}
               <div>
-                <label htmlFor="pair-code" className="mb-1 block text-sm font-bold text-stone-300">
+                <label htmlFor="pair-code" className="mb-1.5 block text-[12px] font-medium text-night-ink/80">
                   Pairing code
                 </label>
                 <input
@@ -150,7 +152,7 @@ export default function KitchenClient() {
                   autoComplete="off"
                   pattern="[0-9]*"
                   maxLength={8}
-                  className={`${kitchenInputCls} h-14 text-center font-mono text-2xl font-black tracking-[0.4em]`}
+                  className={`${kitchenInputCls} text-center font-mono text-[22px] tracking-[0.3em]`}
                   placeholder="00000000"
                   value={code}
                   onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 8))}
@@ -158,13 +160,13 @@ export default function KitchenClient() {
                 />
               </div>
               <div>
-                <label htmlFor="pair-label" className="mb-1 block text-sm font-bold text-stone-300">
+                <label htmlFor="pair-label" className="mb-1.5 block text-[12px] font-medium text-night-ink/80">
                   Device label (optional)
                 </label>
                 <input
                   id="pair-label"
                   type="text"
-                  className={`${kitchenInputCls} h-12 text-base`}
+                  className={kitchenInputCls}
                   placeholder="e.g. Kitchen Tablet 1"
                   value={label}
                   onChange={(event) => setLabel(event.target.value)}
@@ -174,7 +176,7 @@ export default function KitchenClient() {
               <button
                 type="submit"
                 disabled={pairing || code.length !== 8}
-                className="flex min-h-14 w-full items-center justify-center rounded-xl bg-amber-400 px-4 text-lg font-black uppercase tracking-wide text-black hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex min-h-12 w-full items-center justify-center rounded-field bg-ember px-4 text-[15px] font-medium text-night hover:bg-ember/90 disabled:cursor-not-allowed disabled:bg-night-line disabled:text-night-muted"
               >
                 {pairing ? "Pairing..." : "Pair screen"}
               </button>
@@ -182,7 +184,7 @@ export default function KitchenClient() {
           )}
         </div>
 
-        <p className="mt-4 text-center text-xs text-stone-500">
+        <p className="mt-4 text-center text-[11.5px] leading-relaxed text-night-muted">
           Codes are single-use and expire in 10 minutes. Ask the owner to generate a new code if this one does not
           work.
         </p>

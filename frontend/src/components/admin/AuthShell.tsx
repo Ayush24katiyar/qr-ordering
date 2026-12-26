@@ -14,15 +14,23 @@ export default function AuthShell({
   footer?: ReactNode;
 }) {
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-stone-100 px-4 py-10">
+    <main className="flex min-h-dvh items-center justify-center bg-canvas px-4 py-10">
       <div className="w-full max-w-md">
         <div className="mb-5 text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-700">QR Table Ordering</p>
-          <h1 className="mt-1 text-2xl font-bold text-stone-900">{title}</h1>
-          {subtitle ? <p className="mt-1 text-sm text-stone-500">{subtitle}</p> : null}
+          <div
+            aria-hidden="true"
+            className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-card bg-forest font-display text-xl font-semibold text-canvas"
+          >
+            Q
+          </div>
+          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-accent">QR Table Ordering</p>
+          <h1 className="mt-1 font-display text-[32px] leading-[1.1] font-semibold tracking-[-0.01em] text-ink">
+            {title}
+          </h1>
+          {subtitle ? <p className="mt-2 text-sm text-muted">{subtitle}</p> : null}
         </div>
-        <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">{children}</div>
-        {footer ? <div className="mt-4 text-center text-sm text-stone-600">{footer}</div> : null}
+        <div className="rounded-sheet border border-line bg-surface p-5 shadow-float sm:p-7">{children}</div>
+        {footer ? <div className="mt-4 text-center text-sm text-muted">{footer}</div> : null}
       </div>
     </main>
   );

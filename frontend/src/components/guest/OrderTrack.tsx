@@ -13,9 +13,9 @@ import StatusTracker from "./StatusTracker";
 
 const TERMINAL_STATUSES = new Set(["closed", "cancelled"]);
 const btnPrimaryCls =
-  "flex min-h-12 w-full items-center justify-center rounded-xl bg-orange-600 px-4 text-base font-bold text-white hover:bg-orange-700 disabled:bg-orange-300";
+  "flex min-h-[52px] w-full items-center justify-center rounded-card bg-accent px-4 text-[15px] font-medium text-white transition-[background-color,transform] hover:bg-accent/90 active:scale-[0.99] disabled:bg-line disabled:text-muted";
 const btnSecondaryCls =
-  "flex min-h-12 w-full items-center justify-center rounded-xl border border-stone-300 bg-white px-4 text-base font-bold text-stone-800 hover:bg-stone-50 disabled:opacity-60";
+  "flex min-h-12 w-full items-center justify-center rounded-card border border-line bg-surface px-4 text-[15px] font-medium text-ink hover:bg-canvas disabled:opacity-60";
 
 function BackIcon() {
   return (
@@ -146,17 +146,18 @@ export default function OrderTrack({
   };
 
   const header = (
-    <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-stone-200 bg-white/95 px-4 py-2.5 backdrop-blur">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-canvas/85 px-2 backdrop-blur-md">
       <button
         type="button"
         onClick={onBack}
-        className="-ml-2 flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-bold text-orange-700 hover:bg-orange-50"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-surface"
       >
         <BackIcon />
-        Menu
+        <span className="sr-only">Menu</span>
       </button>
-      <h1 className="text-sm font-bold text-stone-900">Order status</h1>
-      <span className="w-12" aria-hidden="true" />
+      <h1 className="truncate font-display text-[20px] font-semibold leading-tight tracking-[-0.01em] text-ink">
+        Order status
+      </h1>
     </header>
   );
 
@@ -164,24 +165,26 @@ export default function OrderTrack({
     return (
       <div className="flex min-h-dvh flex-col">
         {header}
-        <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-          {loading ? (
-            <>
-              <Spinner className="h-6 w-6 text-orange-600" />
-              <p className="text-sm text-stone-500">Loading your order...</p>
-            </>
-          ) : (
-            <>
-              <p className="text-base font-bold text-stone-900">Could not load this order</p>
-              <p className="text-sm text-stone-500">{error ?? "Please try again."}</p>
-              <button type="button" onClick={() => void load(false)} className={btnPrimaryCls}>
-                Retry
-              </button>
-              <button type="button" onClick={onBack} className={btnSecondaryCls}>
-                Back to menu
-              </button>
-            </>
-          )}
+        <div className="flex flex-1 items-center justify-center px-6 py-10">
+          <div className="w-full max-w-sm rounded-sheet border border-line bg-surface p-6 text-center">
+            {loading ? (
+              <div className="flex flex-col items-center gap-3">
+                <Spinner className="h-6 w-6 text-accent" />
+                <p className="text-sm text-muted">Loading your order...</p>
+              </div>
+            ) : (
+              <div className="flex flex-col items-center gap-3">
+                <p className="font-display text-[22px] font-semibold text-ink">Could not load this order</p>
+                <p className="text-sm text-muted">{error ?? "Please try again."}</p>
+                <button type="button" onClick={() => void load(false)} className={btnPrimaryCls}>
+                  Retry
+                </button>
+                <button type="button" onClick={onBack} className={btnSecondaryCls}>
+                  Back to menu
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     );
@@ -197,20 +200,22 @@ export default function OrderTrack({
 
       <div className="flex-1 space-y-3 px-4 pb-8 pt-4">
         {justPlaced ? (
-          <div role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3">
-            <p className="text-sm font-bold text-emerald-900">Order confirmed</p>
-            <p className="mt-0.5 text-sm text-emerald-800">
+          <div role="status" className="rounded-card border border-forest/20 bg-mint px-4 py-3">
+            <p className="text-sm font-medium text-forest">Order confirmed</p>
+            <p className="mt-0.5 text-sm text-forest/85">
               Order #{order.order_number} has been sent to the kitchen.
             </p>
           </div>
         ) : null}
 
-        <section className="rounded-2xl border border-stone-200 bg-white p-4" aria-label="Order progress">
+        <section className="rounded-card border border-line bg-surface p-4 sm:p-5" aria-label="Order progress">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">Order</p>
-              <p className="text-2xl font-bold leading-tight text-stone-900">#{order.order_number}</p>
-              <p className="mt-1 text-xs text-stone-500">
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Order</p>
+              <p className="font-display text-[30px] font-semibold leading-[1.05] tracking-[-0.01em] text-ink tabular-nums">
+                #{order.order_number}
+              </p>
+              <p className="mt-1 text-xs text-muted">
                 {order.table_name} · Placed {formatTime(order.placed_at)}
               </p>
             </div>
@@ -220,17 +225,17 @@ export default function OrderTrack({
           {order.status !== "cancelled" ? <StatusTracker order={order} /> : null}
 
           {order.status === "cancelled" ? (
-            <div className="mt-3 rounded-xl bg-red-50 px-3 py-2.5 text-sm font-semibold text-red-800">
+            <div className="mt-3 rounded-field bg-danger-soft px-3.5 py-2.5 text-sm font-medium text-danger">
               This order was cancelled{order.cancelled_at ? ` at ${formatTime(order.cancelled_at)}` : ""}.
             </div>
           ) : !terminal ? (
-            <p className="mt-3 text-xs text-stone-500">
+            <p className="mt-3 text-xs text-muted">
               {pollError ? "Connection issue — retrying automatically..." : "Status updates automatically."}
             </p>
           ) : null}
 
           {sessionExpired ? (
-            <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-900">
+            <div className="mt-3 rounded-field border border-warn/25 bg-warn-soft px-3.5 py-2.5 text-xs leading-relaxed text-warn">
               Your guest session has expired. Go back to the menu and{" "}
               {otpRequired ? "verify your phone again" : "enter your name and mobile number again"} to order more.
               This page shows the last known status.
@@ -238,28 +243,28 @@ export default function OrderTrack({
           ) : null}
         </section>
 
-        <section className="rounded-2xl border border-stone-200 bg-white p-4" aria-label="Ordered items">
-          <h2 className="text-sm font-bold text-stone-900">Items</h2>
-          <ul className="mt-1 divide-y divide-stone-100">
+        <section className="rounded-card border border-line bg-surface p-4 sm:p-5" aria-label="Ordered items">
+          <h2 className="font-display text-[18px] font-semibold text-ink">Items</h2>
+          <ul className="mt-1.5 divide-y divide-line">
             {order.items.map((item) => (
-              <li key={String(item.id)} className="flex items-start justify-between gap-3 py-2.5 text-sm">
+              <li key={String(item.id)} className="flex items-start justify-between gap-3 py-3 text-sm">
                 <div className="min-w-0">
-                  <p className="font-semibold text-stone-900">
-                    <span className="tabular-nums">{item.quantity} ×</span> {item.name}
+                  <p className="font-medium text-ink">
+                    <span className="font-mono tabular-nums text-muted">{item.quantity} ×</span> {item.name}
                     {item.is_ready ? (
-                      <span className="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-800">
+                      <span className="ml-2 rounded-full bg-mint px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-forest">
                         Ready
                       </span>
                     ) : null}
                   </p>
                   {item.options.length > 0 ? (
-                    <p className="mt-0.5 text-xs text-stone-500">
+                    <p className="mt-0.5 text-xs text-muted">
                       {item.options.map((option) => option.name).join(", ")}
                     </p>
                   ) : null}
-                  {item.notes ? <p className="mt-0.5 text-xs font-medium text-amber-800">Note: {item.notes}</p> : null}
+                  {item.notes ? <p className="mt-0.5 text-xs font-medium text-warn">Note: {item.notes}</p> : null}
                 </div>
-                <span className="shrink-0 font-semibold tabular-nums text-stone-900">
+                <span className="shrink-0 font-mono text-[13px] font-medium tabular-nums text-ink">
                   {formatPaise(item.line_total_paise)}
                 </span>
               </li>
@@ -267,8 +272,8 @@ export default function OrderTrack({
           </ul>
         </section>
 
-        <section className="rounded-2xl border border-stone-200 bg-white p-4" aria-label="Bill">
-          <h2 className="mb-2 text-sm font-bold text-stone-900">Bill</h2>
+        <section className="rounded-card border border-line bg-surface p-4 sm:p-5" aria-label="Bill">
+          <h2 className="mb-1.5 font-display text-[18px] font-semibold text-ink">Bill</h2>
           <TotalsBreakdown
             totals={order}
             totalLabel="Total"
@@ -285,16 +290,16 @@ export default function OrderTrack({
         </section>
 
         {order.status === "cancelled" ? null : settled ? (
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-            <p className="font-bold">Bill settled</p>
-            <p className="mt-0.5 text-xs">
+          <div className="rounded-card border border-forest/20 bg-mint px-4 py-3 text-sm text-forest">
+            <p className="font-medium">Bill settled</p>
+            <p className="mt-0.5 text-xs text-forest/80">
               Payment received{order.closed_at ? ` · closed at ${formatTime(order.closed_at)}` : ""}. Thank you.
             </p>
           </div>
         ) : (
-          <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-            <p className="font-bold">Pay at the counter</p>
-            <p className="mt-0.5 text-xs">
+          <div className="rounded-card border border-warn/25 bg-warn-soft px-4 py-3 text-sm text-warn">
+            <p className="font-medium">Pay at the counter</p>
+            <p className="mt-0.5 text-xs text-warn/85">
               Please pay {formatPaise(order.total_paise)} at the counter. Staff will close your bill.
             </p>
           </div>
@@ -312,13 +317,17 @@ export default function OrderTrack({
             type="button"
             onClick={() => void cancelOrder()}
             disabled={busy}
-            className="flex min-h-12 w-full items-center justify-center rounded-xl border border-red-300 bg-white px-4 text-base font-bold text-red-700 hover:bg-red-50 disabled:opacity-60"
+            className="flex min-h-12 w-full items-center justify-center rounded-card border border-danger/30 bg-surface px-4 text-[15px] font-medium text-danger hover:bg-danger-soft disabled:opacity-60"
           >
             {busy ? "Cancelling..." : "Cancel order"}
           </button>
         ) : null}
 
-        <button type="button" onClick={onBack} className={btnPrimaryCls}>
+        <button
+          type="button"
+          onClick={onBack}
+          className="flex min-h-[52px] w-full items-center justify-center rounded-card bg-ink px-4 text-[15px] font-medium text-canvas transition-transform hover:bg-ink/90 active:scale-[0.99]"
+        >
           Add more items
         </button>
       </div>

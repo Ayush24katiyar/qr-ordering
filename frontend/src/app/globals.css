@@ -1,8 +1,41 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: #FAF6EF;
+  --color-surface: #FFFFFF;
+  --color-ink: #1C1917;
+  --color-muted: #6B6259;
+  --color-line: #E7DFD3;
+  --color-accent: #C65D2E;
+  --color-forest: #1E4A3C;
+  --color-lime: #E8F26A;
+  --color-tint: #F3E5D8;
+  --color-mint: #E7EFE5;
+  --color-skeleton: #EFE8DD;
+  --color-danger: #B42318;
+  --color-danger-soft: #FEF3F2;
+  --color-warn: #8A5A00;
+  --color-warn-soft: #FBF3E2;
+
+  /* Kitchen palette — Midnight Pass (dark kitchen screen). */
+  --color-night: #0D0F0E;
+  --color-night-2: #171A18;
+  --color-night-line: #2A2E2B;
+  --color-night-ink: #F3F0E9;
+  --color-night-muted: #979D96;
+  --color-ember: #FFB55E;
+  --color-mint-bright: #8EE0B4;
+  --color-red-bright: #FF6B5A;
+
+  --radius-field: 10px;
+  --radius-card: 16px;
+  --radius-sheet: 22px;
+
+  --shadow-float: 0 10px 30px rgb(28 25 23 / 0.14);
 }
 
 html {
@@ -11,13 +44,20 @@ html {
 
 body {
   font-family: var(--font-sans);
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* Keyboard focus har jagah dikhna chahiye (guest/kitchen/admin sab me). */
 :focus-visible {
-  outline: 2px solid #ea580c;
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+}
+
+::selection {
+  background-color: rgb(198 93 46 / 0.2);
 }
 
 button:not(:disabled),
@@ -45,4 +85,46 @@ button:not(:disabled),
 
 .animate-flash {
   animation: new-order-flash 1s ease-in-out infinite;
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.animate-skeleton {
+  background-color: var(--color-skeleton);
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-sheet-up {
+  animation: sheet-up 260ms cubic-bezier(.2, .8, .2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-flash,
+  .animate-skeleton,
+  .animate-sheet-up {
+    animation: none;
+    transition: none;
+  }
 }

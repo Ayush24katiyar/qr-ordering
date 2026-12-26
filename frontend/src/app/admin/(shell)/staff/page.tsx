@@ -13,6 +13,7 @@ import {
   PageHeader,
   Spinner,
   cardCls,
+  cx,
   inputCls,
   labelCls,
 } from "@/components/ui";
@@ -148,8 +149,8 @@ function StaffManager({ currentUserId }: { currentUserId: Id }) {
         </Notice>
       ) : null}
 
-      <section className={`${cardCls} mb-5 p-4`} aria-label="Add staff member">
-        <h2 className="text-sm font-bold text-stone-900">Add staff member</h2>
+      <section className={`${cardCls} mb-5 p-4 sm:p-5`} aria-label="Add staff member">
+        <h2 className="font-display text-[18px] font-semibold text-ink">Add staff member</h2>
         <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5 xl:items-end">
           <div>
             <label htmlFor="staff-name" className={labelCls}>
@@ -214,14 +215,14 @@ function StaffManager({ currentUserId }: { currentUserId: Id }) {
             Add staff
           </Button>
         </div>
-        <p className="mt-2 text-xs text-stone-500">
+        <p className="mt-2 text-xs text-muted">
           Managers can run orders, menu, tables, offers and reports. Owners can also manage staff, kitchen devices and
           settings.
         </p>
       </section>
 
       {loading && !staff ? (
-        <div className="flex items-center gap-2 py-10 text-sm text-stone-500">
+        <div className="flex items-center gap-2 py-10 text-sm text-muted">
           <Spinner /> Loading staff...
         </div>
       ) : null}
@@ -236,8 +237,8 @@ function StaffManager({ currentUserId }: { currentUserId: Id }) {
       {staff && staff.length === 0 ? <EmptyState>No staff accounts yet.</EmptyState> : null}
 
       {staff && staff.length > 0 ? (
-        <div className={cardCls}>
-          <ul className="divide-y divide-stone-100">
+        <div className="overflow-hidden rounded-card border border-line bg-surface">
+          <ul className="divide-y divide-line">
             {staff.map((member) => {
               const isSelf = String(member.id) === String(currentUserId);
               const resetting = resetId !== null && String(resetId) === String(member.id);
@@ -247,23 +248,31 @@ function StaffManager({ currentUserId }: { currentUserId: Id }) {
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                     <div className="min-w-[200px] flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-sm font-semibold text-stone-900">{member.name}</span>
+                        <span className="text-sm font-medium text-ink">{member.name}</span>
+                        <span
+                          className={cx(
+                            "rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em]",
+                            member.role === "owner" ? "bg-tint text-accent" : "bg-canvas text-muted",
+                          )}
+                        >
+                          {member.role}
+                        </span>
                         {isSelf ? (
-                          <span className="rounded bg-stone-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-stone-600">
+                          <span className="rounded-full bg-canvas px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
                             You
                           </span>
                         ) : null}
                         {member.disabled ? (
-                          <span className="rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-red-700">
+                          <span className="rounded-full bg-danger-soft px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-danger">
                             Disabled
                           </span>
                         ) : (
-                          <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700">
+                          <span className="rounded-full bg-mint px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-forest">
                             Active
                           </span>
                         )}
                       </div>
-                      <p className="mt-0.5 break-all text-xs text-stone-500">{member.email}</p>
+                      <p className="mt-0.5 break-all text-xs text-muted">{member.email}</p>
                     </div>
 
                     <div className="w-32 shrink-0">
@@ -290,6 +299,7 @@ function StaffManager({ currentUserId }: { currentUserId: Id }) {
                       <Button
                         variant="secondary"
                         size="sm"
+                        className="min-h-11 sm:min-h-9"
                         onClick={() => {
                           setResetId(resetting ? null : member.id);
                           setNewPassword("");
@@ -299,10 +309,12 @@ function StaffManager({ currentUserId }: { currentUserId: Id }) {
                       >
                         {resetting ? "Cancel reset" : "Reset password"}
                       </Button>
-                      <Button
-                        variant={member.disabled ? "secondary" : "ghost"}
-                        size="sm"
-                        className={member.disabled ? undefined : "text-red-700 hover:bg-red-50"}
+                      <button
+                        type="button"
+                        className={cx(
+                          "inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-field px-3 text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-9",
+                          member.disabled ? "text-muted hover:bg-ink/5 hover:text-ink" : "text-danger hover:bg-danger-soft",
+                        )}
                         onClick={() =>
                           void patchStaff(
                             member,
@@ -311,17 +323,17 @@ function StaffManager({ currentUserId }: { currentUserId: Id }) {
                             member.disabled ? `${member.name} enabled.` : `${member.name} disabled.`,
                           )
                         }
-                        loading={busyKey === `disable-${member.id}`}
                         disabled={busy || isSelf}
                         title={isSelf ? "You cannot disable your own account" : undefined}
                       >
+                        {busyKey === `disable-${member.id}` ? <Spinner className="h-4 w-4" /> : null}
                         {member.disabled ? "Enable" : "Disable"}
-                      </Button>
+                      </button>
                     </div>
                   </div>
 
                   {resetting ? (
-                    <div className="mt-3 flex flex-wrap items-end gap-2 rounded-lg border border-stone-200 bg-stone-50 p-3">
+                    <div className="mt-3 flex flex-wrap items-end gap-2 rounded-field border border-line bg-canvas p-3">
                       <div className="min-w-[200px] flex-1">
                         <label htmlFor={`new-pass-${member.id}`} className={labelCls}>
                           New password for {member.name}
@@ -338,6 +350,7 @@ function StaffManager({ currentUserId }: { currentUserId: Id }) {
                         />
                       </div>
                       <Button
+                        className="min-h-11 sm:min-h-9"
                         onClick={() => void saveNewPassword(member)}
                         loading={busyKey === `reset-${member.id}`}
                         disabled={busy}

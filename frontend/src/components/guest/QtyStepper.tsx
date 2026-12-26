@@ -16,7 +16,7 @@ export default function QtyStepper({
 }) {
   return (
     <div
-      className="inline-flex shrink-0 items-center rounded-full border border-stone-300 bg-white"
+      className="inline-flex shrink-0 items-center rounded-full border border-line bg-surface"
       role="group"
       aria-label={label}
     >
@@ -25,11 +25,13 @@ export default function QtyStepper({
         onClick={() => onChange(Math.max(min, value - 1))}
         disabled={value <= min}
         aria-label="Decrease quantity"
-        className="flex h-11 w-11 items-center justify-center rounded-full text-xl font-semibold text-stone-700 disabled:opacity-35"
+        className="flex h-11 w-11 items-center justify-center rounded-full text-ink transition-transform active:scale-95 disabled:opacity-30"
       >
-        −
+        <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d="M3.5 8h9" strokeLinecap="round" />
+        </svg>
       </button>
-      <span className="w-7 text-center text-base font-bold tabular-nums text-stone-900" aria-live="polite">
+      <span className="w-8 text-center text-[15px] font-medium tabular-nums text-ink" aria-live="polite">
         {value}
       </span>
       <button
@@ -37,9 +39,11 @@ export default function QtyStepper({
         onClick={() => onChange(Math.min(max, value + 1))}
         disabled={value >= max}
         aria-label="Increase quantity"
-        className="flex h-11 w-11 items-center justify-center rounded-full text-xl font-semibold text-stone-700 disabled:opacity-35"
+        className="flex h-11 w-11 items-center justify-center rounded-full text-ink transition-transform active:scale-95 disabled:opacity-30"
       >
-        +
+        <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d="M8 3.5v9M3.5 8h9" strokeLinecap="round" />
+        </svg>
       </button>
     </div>
   );

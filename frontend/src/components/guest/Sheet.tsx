@@ -46,12 +46,13 @@ export default function Sheet({
       aria-modal="true"
       aria-label={title}
     >
-      <div className="absolute inset-0 bg-stone-900/50" onClick={onClose} aria-hidden="true" />
+      <div className="absolute inset-0 bg-ink/40 backdrop-blur-[2px]" onClick={onClose} aria-hidden="true" />
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="relative z-10 flex max-h-[92dvh] w-full max-w-[520px] flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl outline-none sm:rounded-3xl"
+        className="animate-sheet-up relative z-10 flex max-h-[92dvh] w-full max-w-[520px] flex-col overflow-hidden rounded-t-sheet bg-surface shadow-float outline-none sm:rounded-sheet"
       >
+        <div aria-hidden="true" className="mx-auto mt-2.5 h-1 w-9 shrink-0 rounded-full bg-line sm:hidden" />
         {children}
       </div>
     </div>

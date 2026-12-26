@@ -80,6 +80,7 @@ function KitchenDevicesManager() {
   const remaining = pairing
     ? Math.max(0, Math.floor((new Date(pairing.expires_at).getTime() - now) / 1000))
     : 0;
+  const expiringSoon = pairing !== null && remaining > 0 && remaining <= 60;
 
   const generateCode = async () => {
     if (generating) return;
@@ -136,10 +137,11 @@ function KitchenDevicesManager() {
       ) : null}
 
       <div className="mb-5 grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <section className={`${cardCls} p-4`} aria-label="Generate pairing code">
-          <h2 className="text-sm font-bold text-stone-900">Generate pairing code</h2>
-          <p className="mt-1 text-xs text-stone-500">
-            On the kitchen device, open <code className="rounded bg-stone-100 px-1 py-0.5">/kitchen</code>, enter this
+        <section className={`${cardCls} p-4 sm:p-5`} aria-label="Generate pairing code">
+          <h2 className="font-display text-[18px] font-semibold text-ink">Generate pairing code</h2>
+          <p className="mt-1 text-xs text-muted">
+            On the kitchen device, open{" "}
+            <code className="rounded-md border border-line bg-canvas px-1.5 py-0.5 font-mono text-[12px] text-ink">/kitchen</code>, enter this
             code, and choose the device label there. The code is single-use and expires in 10 minutes.
           </p>
           <div className="mt-3">
@@ -149,13 +151,13 @@ function KitchenDevicesManager() {
           </div>
         </section>
 
-        <section className={`${cardCls} p-4`} aria-label="Pairing code">
-          <h2 className="text-sm font-bold text-stone-900">Current pairing code</h2>
+        <section className={`${cardCls} p-4 sm:p-5`} aria-label="Pairing code">
+          <h2 className="font-display text-[18px] font-semibold text-ink">Current pairing code</h2>
           {!pairing ? (
-            <p className="mt-3 text-sm text-stone-500">No code generated yet. Generate one and enter it on the kitchen screen.</p>
+            <p className="mt-3 text-sm text-muted">No code generated yet. Generate one and enter it on the kitchen screen.</p>
           ) : remaining <= 0 ? (
             <div className="mt-3">
-              <p className="font-mono text-3xl font-bold tracking-[0.25em] text-stone-400 line-through">{groupedCode}</p>
+              <p className="font-mono text-[28px] font-medium tracking-[0.14em] text-muted line-through">{groupedCode}</p>
               <Notice kind="warning" className="mt-2">
                 This code has expired. Generate a new code.
               </Notice>
@@ -163,15 +165,18 @@ function KitchenDevicesManager() {
           ) : (
             <div className="mt-3">
               <div className="flex flex-wrap items-center gap-3">
-                <p className="font-mono text-4xl font-bold tracking-[0.3em] text-stone-900" aria-label={`Pairing code ${pairing.code.split("").join(" ")}`}>
+                <p className="font-mono text-[28px] font-medium tracking-[0.14em] text-ink" aria-label={`Pairing code ${pairing.code.split("").join(" ")}`}>
                   {groupedCode}
                 </p>
                 <CopyButton value={pairing.code} label="Copy code" />
               </div>
-              <p className="mt-2 text-sm font-semibold text-emerald-700" aria-live="polite">
+              <p
+                className={cx("mt-2 text-xs font-medium", expiringSoon ? "text-warn" : "text-muted")}
+                aria-live="polite"
+              >
                 Expires in {formatElapsed(remaining)}
               </p>
-              <p className="mt-1 text-xs text-stone-500">
+              <p className="mt-1 text-xs text-muted">
                 Enter this code on the kitchen screen at /kitchen. The device label is chosen there.
               </p>
             </div>
@@ -180,15 +185,15 @@ function KitchenDevicesManager() {
       </div>
 
       <section className={`${cardCls}`} aria-label="Paired kitchen devices">
-        <div className="flex items-center justify-between gap-2 border-b border-stone-200 px-4 py-3">
-          <h2 className="text-sm font-bold text-stone-900">Devices</h2>
-          <Button variant="secondary" size="sm" onClick={() => void load(true)}>
+        <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
+          <h2 className="font-display text-[18px] font-semibold text-ink">Devices</h2>
+          <Button variant="secondary" size="sm" className="min-h-11 sm:min-h-9" onClick={() => void load(true)}>
             Refresh
           </Button>
         </div>
 
         {loading && !devices ? (
-          <div className="flex items-center gap-2 px-4 py-8 text-sm text-stone-500">
+          <div className="flex items-center gap-2 px-4 py-8 text-sm text-muted">
             <Spinner /> Loading devices...
           </div>
         ) : error && !devices ? (
@@ -199,38 +204,37 @@ function KitchenDevicesManager() {
         ) : devices && devices.length === 0 ? (
           <EmptyState className="m-4">No kitchen devices paired yet.</EmptyState>
         ) : devices ? (
-          <ul className="divide-y divide-stone-100">
+          <ul className="divide-y divide-line">
             {devices.map((device) => {
               const active = device.active ?? (!device.revoked_at);
               return (
                 <li key={String(device.id)} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
                   <div className="min-w-[180px] flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-sm font-semibold text-stone-900">{device.label}</span>
+                      <span className="text-sm font-medium text-ink">{device.label}</span>
                       <span
                         className={cx(
-                          "rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide",
-                          active ? "bg-emerald-100 text-emerald-700" : "bg-stone-200 text-stone-600",
+                          "rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em]",
+                          active ? "bg-mint text-forest" : "bg-canvas text-muted",
                         )}
                       >
                         {active ? "Active" : "Revoked"}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-xs text-stone-500">
+                    <p className="mt-0.5 text-xs text-muted">
                       Paired: {formatDateTime(device.paired_at)} · Last seen: {formatDateTime(device.last_seen_at)}
                     </p>
                   </div>
                   {active ? (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-red-700 hover:bg-red-50"
+                    <button
+                      type="button"
+                      className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-field px-3 text-[13px] font-medium text-danger transition-colors hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-9"
                       onClick={() => void revoke(device)}
-                      loading={revokingId === String(device.id)}
                       disabled={revokingId !== null}
                     >
+                      {revokingId === String(device.id) ? <Spinner className="h-4 w-4" /> : null}
                       Revoke
-                    </Button>
+                    </button>
                   ) : null}
                 </li>
               );
